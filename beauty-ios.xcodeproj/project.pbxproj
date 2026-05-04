@@ -12,11 +12,20 @@
 		70F658B52617522F002618FE /* EffectCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70F658B42617522F002618FE /* EffectCollectionViewCell.swift */; };
 		7D2FCBD12FA4FE4100AA215C /* HomeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D2FCBD02FA4FE4100AA215C /* HomeViewController.swift */; };
 		7D2FCBD52FA5FCB000AA215C /* SkinToneViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D2FCBD42FA5FCB000AA215C /* SkinToneViewController.swift */; };
+		7DF015B32FA895B200F627C2 /* FaceTrackingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DF015B22FA895B200F627C2 /* FaceTrackingView.swift */; };
 		8A61EC9823FFDB3E00469AB3 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A61EC9723FFDB3E00469AB3 /* AppDelegate.swift */; };
 		8A61EC9C23FFDB3E00469AB3 /* CameraViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A61EC9B23FFDB3E00469AB3 /* CameraViewController.swift */; };
 		8A61EC9F23FFDB3E00469AB3 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 8A61EC9D23FFDB3E00469AB3 /* Main.storyboard */; };
 		8A61ED2723FFE03600469AB3 /* BanubaClientToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A61ED2623FFE03600469AB3 /* BanubaClientToken.swift */; };
 		8A61ED2A23FFE05C00469AB3 /* effects in Resources */ = {isa = PBXBuildFile; fileRef = 8A61ED2823FFE05200469AB3 /* effects */; };
+		AA000001BEEF000100000001 /* BeautyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001BEEF000000000001 /* BeautyApp.swift */; };
+		AA000002BEEF000100000002 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000002BEEF000000000002 /* HomeView.swift */; };
+		AA000003BEEF000100000003 /* BeautyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000003BEEF000000000003 /* BeautyView.swift */; };
+		AA000004BEEF000100000004 /* SkinToneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000004BEEF000000000004 /* SkinToneView.swift */; };
+		AA000005BEEF000100000005 /* HandTrackingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000005BEEF000000000005 /* HandTrackingView.swift */; };
+		AA000006BEEF000100000006 /* CameraManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000006BEEF000000000006 /* CameraManager.swift */; };
+		AA000007BEEF000100000007 /* SwiftUI in Sources */ = {isa = PBXBuildFile; fileRef = AA000007BEEF000000000007 /* SwiftUI */; };
+		AA00000ABEEF000100000010 /* Base.lproj/LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA00000ABEEF000000000010 /* Base.lproj/LaunchScreen.storyboard */; };
 		BAB41D662417B11C00750CFB /* beauty_iosUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAB41D652417B11C00750CFB /* beauty_iosUITests.swift */; };
 		BAB41D6E2417B2F600750CFB /* beauty_iosUITestBase.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAB41D6D2417B2F600750CFB /* beauty_iosUITestBase.swift */; };
 /* End PBXBuildFile section */
@@ -36,6 +45,7 @@
 		70F658B42617522F002618FE /* EffectCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffectCollectionViewCell.swift; sourceTree = "<group>"; };
 		7D2FCBD02FA4FE4100AA215C /* HomeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewController.swift; sourceTree = "<group>"; };
 		7D2FCBD42FA5FCB000AA215C /* SkinToneViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinToneViewController.swift; sourceTree = "<group>"; };
+		7DF015B22FA895B200F627C2 /* FaceTrackingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceTrackingView.swift; sourceTree = "<group>"; };
 		8A61EC9423FFDB3E00469AB3 /* beauty-ios.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "beauty-ios.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		8A61EC9723FFDB3E00469AB3 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		8A61EC9B23FFDB3E00469AB3 /* CameraViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraViewController.swift; sourceTree = "<group>"; };
@@ -43,6 +53,13 @@
 		8A61ECA523FFDB3F00469AB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		8A61ED2623FFE03600469AB3 /* BanubaClientToken.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BanubaClientToken.swift; sourceTree = "<group>"; };
 		8A61ED2823FFE05200469AB3 /* effects */ = {isa = PBXFileReference; lastKnownFileType = folder; path = effects; sourceTree = "<group>"; };
+		AA000001BEEF000000000001 /* BeautyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeautyApp.swift; sourceTree = "<group>"; };
+		AA000002BEEF000000000002 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		AA000003BEEF000000000003 /* BeautyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeautyView.swift; sourceTree = "<group>"; };
+		AA000004BEEF000000000004 /* SkinToneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinToneView.swift; sourceTree = "<group>"; };
+		AA000005BEEF000000000005 /* HandTrackingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandTrackingView.swift; sourceTree = "<group>"; };
+		AA000006BEEF000000000006 /* CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraManager.swift; sourceTree = "<group>"; };
+		AA00000ABEEF000000000010 /* Base.lproj/LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		BAB41D632417B11C00750CFB /* beauty-iosUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "beauty-iosUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BAB41D652417B11C00750CFB /* beauty_iosUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = beauty_iosUITests.swift; sourceTree = "<group>"; };
 		BAB41D672417B11C00750CFB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -107,6 +124,8 @@
 		8A61EC9623FFDB3E00469AB3 /* beauty-ios */ = {
 			isa = PBXGroup;
 			children = (
+				AA000007BEEF000000000007 /* SwiftUI */,
+				AA00000ABEEF000000000010 /* Base.lproj/LaunchScreen.storyboard */,
 				7D2FCBD42FA5FCB000AA215C /* SkinToneViewController.swift */,
 				7D2FCBD02FA4FE4100AA215C /* HomeViewController.swift */,
 				8A61EC9723FFDB3E00469AB3 /* AppDelegate.swift */,
@@ -117,6 +136,36 @@
 				705CD97B261B04D300AF808D /* Assets.xcassets */,
 			);
 			path = "beauty-ios";
+			sourceTree = "<group>";
+		};
+		AA000007BEEF000000000007 /* SwiftUI */ = {
+			isa = PBXGroup;
+			children = (
+				AA000001BEEF000000000001 /* BeautyApp.swift */,
+				AA000008BEEF000000000008 /* Views */,
+				AA000009BEEF000000000009 /* Components */,
+			);
+			path = SwiftUI;
+			sourceTree = "<group>";
+		};
+		AA000008BEEF000000000008 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				7DF015B22FA895B200F627C2 /* FaceTrackingView.swift */,
+				AA000002BEEF000000000002 /* HomeView.swift */,
+				AA000003BEEF000000000003 /* BeautyView.swift */,
+				AA000004BEEF000000000004 /* SkinToneView.swift */,
+				AA000005BEEF000000000005 /* HandTrackingView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		AA000009BEEF000000000009 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				AA000006BEEF000000000006 /* CameraManager.swift */,
+			);
+			path = Components;
 			sourceTree = "<group>";
 		};
 		BAB41D642417B11C00750CFB /* beauty-iosUITests */ = {
@@ -217,6 +266,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8A61ED2A23FFE05C00469AB3 /* effects in Resources */,
+				AA00000ABEEF000100000010 /* Base.lproj/LaunchScreen.storyboard in Resources */,
 				705CD97C261B04D300AF808D /* Assets.xcassets in Resources */,
 				8A61EC9F23FFDB3E00469AB3 /* Main.storyboard in Resources */,
 			);
@@ -236,6 +286,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA000001BEEF000100000001 /* BeautyApp.swift in Sources */,
+				AA000002BEEF000100000002 /* HomeView.swift in Sources */,
+				AA000003BEEF000100000003 /* BeautyView.swift in Sources */,
+				AA000004BEEF000100000004 /* SkinToneView.swift in Sources */,
+				7DF015B32FA895B200F627C2 /* FaceTrackingView.swift in Sources */,
+				AA000005BEEF000100000005 /* HandTrackingView.swift in Sources */,
+				AA000007BEEF000100000007 /* SwiftUI in Sources */,
+				AA000006BEEF000100000006 /* CameraManager.swift in Sources */,
 				7D2FCBD12FA4FE4100AA215C /* HomeViewController.swift in Sources */,
 				8A61EC9C23FFDB3E00469AB3 /* CameraViewController.swift in Sources */,
 				70F658B52617522F002618FE /* EffectCollectionViewCell.swift in Sources */,
@@ -331,7 +389,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -390,7 +448,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -408,7 +466,7 @@
 				DEVELOPMENT_TEAM = K7XJG666ZW;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = "beauty-ios/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -428,7 +486,7 @@
 				DEVELOPMENT_TEAM = K7XJG666ZW;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = "beauty-ios/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

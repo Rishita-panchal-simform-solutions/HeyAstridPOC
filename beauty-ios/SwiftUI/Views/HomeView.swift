@@ -1,0 +1,114 @@
+import SwiftUI
+
+// MARK: - Feature Model
+struct Feature: Identifiable {
+    let id = UUID()
+    let title: String
+    let icon: String
+    let destination: FeatureDestination
+}
+
+enum FeatureDestination {
+    case beauty
+    case skinTone
+    case handTracking
+    case faceTracking
+}
+
+// MARK: - Home View
+struct HomeView: View {
+    
+    private let features: [Feature] = [
+        Feature(title: "Beauty", icon: "sparkles", destination: .beauty),
+        Feature(title: "Skin Tone Detection", icon: "person.fill.viewfinder", destination: .skinTone),
+        Feature(title: "Hand Tracking", icon: "hand.raised.fill", destination: .handTracking),
+        Feature(title: "Face Tracking", icon: "face.smiling.fill", destination: .faceTracking)
+    ]
+    
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                ForEach(features) { feature in
+                    NavigationLink {
+                        destinationView(for: feature.destination)
+                    } label: {
+                        FeatureButton(feature: feature)
+                    }
+                }
+            }
+            .padding(20)
+        }
+        .navigationTitle("Features")
+        .background(Color(.systemBackground))
+    }
+    
+    @ViewBuilder
+    private func destinationView(for destination: FeatureDestination) -> some View {
+        switch destination {
+        case .beauty:
+            BeautyView()
+        case .skinTone:
+            SkinToneView()
+        case .handTracking:
+            HandTrackingView()
+        case .faceTracking:
+            FaceTrackingView()
+        }
+    }
+}
+
+// MARK: - Feature Button
+struct FeatureButton: View {
+    let feature: Feature
+    
+    var body: some View {
+        HStack {
+            Image(systemName: feature.icon)
+                .font(.title2)
+                .foregroundColor(.white)
+                .frame(width: 40)
+            
+            Text(feature.title)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(.white)
+            
+            Spacer()
+            
+            Image(systemName: "chevron.right")
+                .foregroundColor(.white.opacity(0.7))
+        }
+        .padding(.horizontal, 20)
+        .frame(height: 60)
+        .background(Color.blue)
+        .cornerRadius(12)
+        .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
+    }
+}
+
+// MARK: - Placeholder View
+struct PlaceholderView: View {
+    let title: String
+    
+    var body: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "clock.fill")
+                .font(.system(size: 60))
+                .foregroundColor(.gray)
+            
+            Text("Coming Soon")
+                .font(.title)
+                .fontWeight(.bold)
+            
+            Text("\(title) feature is not yet implemented.")
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .navigationTitle(title)
+    }
+}
+
+#Preview {
+    NavigationStack {
+        HomeView()
+    }
+}

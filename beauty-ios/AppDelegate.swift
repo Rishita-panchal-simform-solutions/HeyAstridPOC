@@ -1,7 +1,16 @@
 import UIKit
 import BNBSdkApi
 
-@UIApplicationMain
+// MARK: - Legacy UIKit App Delegate
+// NOTE: This file is kept for reference only. The app now uses SwiftUI exclusively.
+// The main entry point is SwiftUI/BeautyApp.swift with @main attribute.
+// 
+// To switch back to UIKit version:
+// 1. Uncomment @UIApplicationMain below
+// 2. Comment out @main in SwiftUI/BeautyApp.swift
+// 3. Add UIMainStoryboardFile key pointing to "Main" in Info.plist
+
+// @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
     
     var window: UIWindow?

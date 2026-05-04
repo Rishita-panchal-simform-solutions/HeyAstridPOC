@@ -287,12 +287,4 @@ extension UIColor {
     var greenValue: CGFloat { return CIColor(color: self).green }
     var blueValue: CGFloat { return CIColor(color: self).blue }
     var alphaValue: CGFloat { return CIColor(color: self).alpha }
-    
-    func getColorStringRepresentation(withAlpha currentAlpha: Float) -> String {
-        let red = String(Float(greenValue))
-        let green = String(Float(greenValue))
-        let blue = String(Float(blueValue))
-        let alpha = String(currentAlpha)
-        return "\(red) \(green) \(blue) \(alpha)"
-    }
 }
