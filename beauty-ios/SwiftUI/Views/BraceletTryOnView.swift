@@ -2,12 +2,60 @@ import SwiftUI
 import BNBSdkApi
 import BNBSdkCore
 
+// MARK: - Category Tab
+
+enum TryOnCategory: String, CaseIterable {
+    case nails     = "Nails"
+    case bracelets = "Bracelets"
+
+    var icon: String {
+        switch self {
+        case .nails:     return "hand.raised.fingers.spread.fill"
+        case .bracelets: return "personalhotspot.circle.fill"
+        }
+    }
+}
+
+// MARK: - Nail Color Model
+
+struct NailColor: Identifiable, Hashable {
+    let id = UUID()
+    let name: String
+    /// "R G B A" string sent directly to config.js `applyNailColor`
+    let colorString: String
+    let gloss: Int
+    let swatchColor: Color
+
+    static let catalogue: [NailColor] = [
+        NailColor(name: "Classic Red",    colorString: "0.85 0.10 0.10 0.90", gloss: 35,
+                  swatchColor: Color(red: 0.85, green: 0.10, blue: 0.10)),
+        NailColor(name: "Nude Pink",      colorString: "0.90 0.70 0.65 0.80", gloss: 25,
+                  swatchColor: Color(red: 0.90, green: 0.70, blue: 0.65)),
+        NailColor(name: "Berry",          colorString: "0.55 0.05 0.30 0.90", gloss: 40,
+                  swatchColor: Color(red: 0.55, green: 0.05, blue: 0.30)),
+        NailColor(name: "Coral",          colorString: "0.95 0.45 0.35 0.85", gloss: 30,
+                  swatchColor: Color(red: 0.95, green: 0.45, blue: 0.35)),
+        NailColor(name: "Lavender",       colorString: "0.65 0.55 0.85 0.85", gloss: 30,
+                  swatchColor: Color(red: 0.65, green: 0.55, blue: 0.85)),
+        NailColor(name: "French White",   colorString: "0.95 0.92 0.90 0.75", gloss: 20,
+                  swatchColor: Color(red: 0.95, green: 0.92, blue: 0.90)),
+        NailColor(name: "Midnight Blue",  colorString: "0.08 0.10 0.35 0.90", gloss: 45,
+                  swatchColor: Color(red: 0.08, green: 0.10, blue: 0.35)),
+        NailColor(name: "Emerald",        colorString: "0.10 0.50 0.30 0.85", gloss: 40,
+                  swatchColor: Color(red: 0.10, green: 0.50, blue: 0.30)),
+        NailColor(name: "Gold Glitter",   colorString: "0.85 0.72 0.25 0.90", gloss: 55,
+                  swatchColor: Color(red: 0.85, green: 0.72, blue: 0.25)),
+        NailColor(name: "Matte Black",    colorString: "0.08 0.08 0.08 0.92", gloss: 5,
+                  swatchColor: Color(red: 0.08, green: 0.08, blue: 0.08)),
+    ]
+}
+
 // MARK: - Bracelet Item Model
 
 struct BraceletItem: Identifiable, Hashable {
     let id = UUID()
     let name: String
-    let jsName: String          // Maps to config.js _accessoryColors key
+    let jsName: String
     let icon: String
     let accent: Color
     let uiColor: UIColor
@@ -42,36 +90,60 @@ struct BraceletItem: Identifiable, Hashable {
 // MARK: - View-Model
 
 final class BraceletTryOnViewModel: ObservableObject {
-    @Published var activeItem: BraceletItem? = nil
-    @Published var hintText: String = "Show your hand to try on accessories"
+    @Published var selectedCategory: TryOnCategory = .nails
+    @Published var activeNail: NailColor? = nil
+    @Published var activeBracelet: BraceletItem? = nil
+    @Published var hintText: String = "Show your hand to try on"
     @Published var handDetected: Bool = false
 
-    /// Set by Coordinator after the effect is loaded.
     var callJsMethod: ((String, String) -> Void)?
 
-    func select(_ item: BraceletItem) {
-        activeItem = item
-        hintText = "Wearing: \(item.name)"
-        callJsMethod?("applyAccessory", item.jsName)
+    // ── Nails ──
+
+    func selectNail(_ nail: NailColor) {
+        activeNail = nail
+        hintText = "Nails: \(nail.name)"
+        callJsMethod?("applyNailColor", nail.colorString)
+        callJsMethod?("setNailGloss", "\(nail.gloss)")
     }
 
-    func clearSelection() {
-        activeItem = nil
-        hintText = "Show your hand to try on accessories"
+    func clearNails() {
+        activeNail = nil
+        hintText = "Show your hand to try on"
+        callJsMethod?("clearNails", "")
+    }
+
+    // ── Bracelets ──
+
+    func selectBracelet(_ item: BraceletItem) {
+        activeBracelet = item
+        hintText = "Wearing: \(item.name)"
+        callJsMethod?("applyBracelet", item.jsName)
+    }
+
+    func clearBracelet() {
+        activeBracelet = nil
+        hintText = "Show your hand to try on"
+        callJsMethod?("clearBracelet", "")
+    }
+
+    // ── All ──
+
+    func clearAll() {
+        activeNail = nil
+        activeBracelet = nil
+        hintText = "Show your hand to try on"
         callJsMethod?("clear", "")
     }
 }
 
 // MARK: - 2D Wrist Overlay (UIView)
 
-/// Transparent UIView that draws the selected bracelet/watch accessory
-/// at a position in the camera frame. When exact coordinates are not
-/// available the overlay centres itself in the view.
+/// Draws the selected bracelet/watch at the wrist position via CoreGraphics.
 final class WristOverlayView: UIView {
 
-    var activeItem: BraceletItem? { didSet { setNeedsDisplay() } }
-    var handDetected: Bool = false { didSet { setNeedsDisplay() } }
-    /// If > 0, draw at this absolute centre; otherwise default to view centre.
+    var activeBracelet: BraceletItem? { didSet { setNeedsDisplay() } }
+    var handDetected: Bool = false     { didSet { setNeedsDisplay() } }
     var overrideCenter: CGPoint = .zero { didSet { setNeedsDisplay() } }
     var overrideWidth: CGFloat = 0      { didSet { setNeedsDisplay() } }
 
@@ -83,16 +155,12 @@ final class WristOverlayView: UIView {
     required init?(coder: NSCoder) { fatalError() }
 
     override func draw(_ rect: CGRect) {
-        guard handDetected, let item = activeItem else { return }
+        guard handDetected, let item = activeBracelet else { return }
         guard let ctx = UIGraphicsGetCurrentContext() else { return }
 
-        let W = bounds.width
-        let H = bounds.height
-
-        // Use override position if available, otherwise centre
+        let W = bounds.width, H = bounds.height
         let cx = overrideCenter.x > 0 ? overrideCenter.x : W * 0.5
         let cy = overrideCenter.y > 0 ? overrideCenter.y : H * 0.45
-
         let bandW = overrideWidth > 0 ? overrideWidth : min(W, H) * 0.38
         let bandH: CGFloat
 
@@ -117,58 +185,42 @@ final class WristOverlayView: UIView {
             item.uiColor.withAlphaComponent(0.92).setFill()
             bandPath.fill()
             item.uiColor.darker(by: 0.25).setStroke()
-            bandPath.lineWidth = 1.5
-            bandPath.stroke()
-
+            bandPath.lineWidth = 1.5; bandPath.stroke()
             ctx.restoreGState(); ctx.saveGState()
-            let faceSize = bandH * 2.2
-            let faceRect = CGRect(x: cx - faceSize / 2, y: cy - faceSize / 2,
-                                  width: faceSize, height: faceSize * 0.85)
-            let facePath = UIBezierPath(roundedRect: faceRect, cornerRadius: 6)
-            item.uiColor.withAlphaComponent(0.88).setFill()
-            facePath.fill()
-            item.uiColor.darker(by: 0.3).setStroke()
-            facePath.lineWidth = 2
-            facePath.stroke()
-            UIColor.white.withAlphaComponent(0.7).setStroke()
-            ctx.setLineWidth(1.2)
-            ctx.move(to: CGPoint(x: cx, y: faceRect.minY + 4))
+            let fs = bandH * 2.2
+            let fr = CGRect(x: cx - fs / 2, y: cy - fs / 2, width: fs, height: fs * 0.85)
+            let fp = UIBezierPath(roundedRect: fr, cornerRadius: 6)
+            item.uiColor.withAlphaComponent(0.88).setFill(); fp.fill()
+            item.uiColor.darker(by: 0.3).setStroke(); fp.lineWidth = 2; fp.stroke()
+            UIColor.white.withAlphaComponent(0.7).setStroke(); ctx.setLineWidth(1.2)
+            ctx.move(to: CGPoint(x: cx, y: fr.minY + 4))
             ctx.addLine(to: CGPoint(x: cx, y: cy - bandH * 0.3))
             ctx.move(to: CGPoint(x: cx, y: cy + bandH * 0.1))
-            ctx.addLine(to: CGPoint(x: cx + faceSize * 0.25, y: faceRect.midY))
+            ctx.addLine(to: CGPoint(x: cx + fs * 0.25, y: fr.midY))
             ctx.strokePath()
 
         case .thickRing:
-            let path = UIBezierPath(roundedRect: bandRect, cornerRadius: corner)
-            item.uiColor.withAlphaComponent(0.90).setFill()
-            path.fill()
-            item.uiColor.darker(by: 0.2).setStroke()
-            path.lineWidth = 1.5
-            path.stroke()
+            let p = UIBezierPath(roundedRect: bandRect, cornerRadius: corner)
+            item.uiColor.withAlphaComponent(0.90).setFill(); p.fill()
+            item.uiColor.darker(by: 0.2).setStroke(); p.lineWidth = 1.5; p.stroke()
 
         case .thinRing:
-            let path = UIBezierPath(roundedRect: bandRect, cornerRadius: corner)
-            item.uiColor.withAlphaComponent(0.85).setFill()
-            path.fill()
-            item.uiColor.darker(by: 0.2).setStroke()
-            path.lineWidth = 1
-            path.stroke()
+            let p = UIBezierPath(roundedRect: bandRect, cornerRadius: corner)
+            item.uiColor.withAlphaComponent(0.85).setFill(); p.fill()
+            item.uiColor.darker(by: 0.2).setStroke(); p.lineWidth = 1; p.stroke()
 
         case .beaded:
-            let beadDiam  = bandH
-            let beadCount = max(1, Int(bandW / (beadDiam * 1.25)))
-            let spacing   = bandW / CGFloat(beadCount)
-            let startX    = cx - bandW / 2 + spacing / 2
-            for i in 0..<beadCount {
-                let bx = startX + CGFloat(i) * spacing
-                let bead = CGRect(x: bx - beadDiam / 2, y: cy - beadDiam / 2,
-                                  width: beadDiam, height: beadDiam)
+            let bd = bandH
+            let bc = max(1, Int(bandW / (bd * 1.25)))
+            let sp = bandW / CGFloat(bc)
+            let sx = cx - bandW / 2 + sp / 2
+            for i in 0..<bc {
+                let bx = sx + CGFloat(i) * sp
+                let br = CGRect(x: bx - bd / 2, y: cy - bd / 2, width: bd, height: bd)
                 item.uiColor.withAlphaComponent(0.9).setFill()
-                UIBezierPath(ovalIn: bead).fill()
+                UIBezierPath(ovalIn: br).fill()
                 item.uiColor.darker(by: 0.25).setStroke()
-                let p = UIBezierPath(ovalIn: bead)
-                p.lineWidth = 1
-                p.stroke()
+                let bp = UIBezierPath(ovalIn: br); bp.lineWidth = 1; bp.stroke()
             }
         }
         ctx.restoreGState()
@@ -186,19 +238,15 @@ private extension UIColor {
 
 // MARK: - Banuba Player ViewController
 
-/// Hosts the Banuba EffectPlayerView for the camera feed and
-/// a transparent WristOverlayView on top for the 2D accessory drawing.
 final class BanubaPlayerViewController: UIViewController {
 
     weak var coordinator: BanubaPlayerRepresentable.Coordinator?
-
     let effectView  = EffectPlayerView()
     let overlayView = WristOverlayView()
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
-
         for v in [effectView, overlayView] as [UIView] {
             v.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(v)
@@ -238,7 +286,7 @@ struct BanubaPlayerRepresentable: UIViewControllerRepresentable {
 
     func updateUIViewController(_ vc: BanubaPlayerViewController,
                                 context: Context) {
-        context.coordinator.overlayView?.activeItem = viewModel.activeItem
+        context.coordinator.overlayView?.activeBracelet = viewModel.activeBracelet
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(viewModel: viewModel) }
@@ -250,8 +298,6 @@ struct BanubaPlayerRepresentable: UIViewControllerRepresentable {
 
     // MARK: Coordinator
 
-    /// Manages the Banuba Player pipeline, loads the WristTryOn effect,
-    /// polls hand-detection state each frame, and drives the overlay.
     final class Coordinator: NSObject, BNBFrameDataListener, BNBJsCallback {
 
         let viewModel: BraceletTryOnViewModel
@@ -268,13 +314,10 @@ struct BanubaPlayerRepresentable: UIViewControllerRepresentable {
         init(viewModel: BraceletTryOnViewModel) {
             self.viewModel = viewModel
             super.init()
-            // Wire the view-model's fire-and-forget JS caller
             viewModel.callJsMethod = { [weak self] method, params in
                 self?.currentEffect?.callJsMethod(method, params: params)
             }
         }
-
-        // ── Setup / Teardown ──────────────────────────────────────────────
 
         func setupPlayer(in effectView: EffectPlayerView,
                          overlay: WristOverlayView) {
@@ -282,23 +325,15 @@ struct BanubaPlayerRepresentable: UIViewControllerRepresentable {
             isSetUp = true
             overlayView = overlay
 
-            // Use back camera so the user films their own hand/wrist
             cameraDevice = CameraDevice(
                 cameraMode: .BackCameraSession,
                 captureSessionPreset: .hd1280x720)
-
             player      = Player()
             cameraInput = Camera(cameraDevice: cameraDevice!)
-
             player?.use(input: cameraInput!, outputs: [effectView])
             player?.play()
-
-            // Listen for per-frame callbacks (render thread)
             player?.effectPlayer.add(self as BNBFrameDataListener)
-
             cameraDevice?.start()
-
-            // Load the WristTryOn effect (config.json + config.js)
             currentEffect = player?.load(effect: "WristTryOn")
             print("[BraceletTryOn] Effect loaded: \(String(describing: currentEffect?.name()))")
         }
@@ -307,13 +342,8 @@ struct BanubaPlayerRepresentable: UIViewControllerRepresentable {
             player?.effectPlayer.remove(self as BNBFrameDataListener)
             cameraDevice?.stop()
             player?.stop()
-            player       = nil
-            cameraInput  = nil
-            cameraDevice = nil
-            currentEffect = nil
+            player = nil; cameraInput = nil; cameraDevice = nil; currentEffect = nil
         }
-
-        // ── BNBFrameDataListener ──────────────────────────────────────────
 
         func onFrameDataProcessed(_ frameData: BNBFrameData?) {
             guard !pendingEval else { return }
@@ -321,26 +351,19 @@ struct BanubaPlayerRepresentable: UIViewControllerRepresentable {
             currentEffect?.evalJs("getHandState()", resultCallback: self)
         }
 
-        // ── BNBJsCallback ─────────────────────────────────────────────────
-
         func onResult(_ result: String) {
             pendingEval = false
-
-            guard let data = result.data(using: .utf8),
-                  let json = try? JSONSerialization.jsonObject(with: data)
-                      as? [String: Any]
+            guard let d = result.data(using: .utf8),
+                  let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any]
             else { return }
 
-            let detected    = json["detected"] as? Bool ?? false
-            let nailsActive = json["nailsActive"] as? Bool ?? false
+            let detected       = j["detected"]       as? Bool ?? false
+            let braceletActive = j["braceletActive"]  as? Bool ?? false
 
             DispatchQueue.main.async { [weak self] in
                 guard let self, let ov = self.overlayView else { return }
-
-                ov.activeItem   = self.viewModel.activeItem
-                ov.handDetected = detected && nailsActive
-
-                // Update published hand-detected state
+                ov.activeBracelet = self.viewModel.activeBracelet
+                ov.handDetected   = detected && braceletActive
                 if self.viewModel.handDetected != detected {
                     self.viewModel.handDetected = detected
                 }
@@ -359,134 +382,288 @@ struct BraceletTryOnView: View {
     var body: some View {
         ZStack(alignment: .top) {
 
-            // Full-screen Banuba camera + overlay
+            // Camera + overlay
             BanubaPlayerRepresentable(viewModel: viewModel)
                 .ignoresSafeArea()
 
             // Top bar
-            HStack {
-                Button {
-                    viewModel.clearSelection()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                        dismiss()
-                    }
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 32))
-                        .foregroundStyle(.white, Color.black.opacity(0.5))
-                        .symbolRenderingMode(.palette)
-                }
-                .accessibilityLabel("Close")
+            topBar
 
-                Spacer()
-
-                Text("Try On")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(.white)
-                    .shadow(radius: 2)
-
-                Spacer()
-                Color.clear.frame(width: 32, height: 32)
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
-
-            // Hand detection indicator
-            if viewModel.handDetected && viewModel.activeItem != nil {
-                VStack {
-                    Spacer()
-                        .frame(height: 60)
-
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(Color.green)
-                            .frame(width: 8, height: 8)
-                        Text("Hand Detected")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.white)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.black.opacity(0.5))
-                    .cornerRadius(12)
-
-                    Spacer()
-                }
-                .transition(.opacity)
+            // Hand detection badge
+            if viewModel.handDetected {
+                handDetectedBadge
             }
 
             // Bottom panel
-            VStack(spacing: 0) {
-                Spacer()
-
-                VStack(spacing: 12) {
-                    Text(viewModel.hintText)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(.white.opacity(0.9))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 20)
-                        .shadow(radius: 2)
-
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 12) {
-                            ForEach(BraceletItem.catalogue) { item in
-                                BraceletThumbnailCell(
-                                    item: item,
-                                    isSelected: viewModel.activeItem?.id == item.id
-                                )
-                                .onTapGesture {
-                                    withAnimation(.spring(response: 0.3,
-                                                          dampingFraction: 0.6)) {
-                                        viewModel.select(item)
-                                    }
-                                }
-                                .scaleEffect(viewModel.activeItem?.id == item.id
-                                             ? 1.08 : 1.0)
-                                .animation(.spring(response: 0.3,
-                                                   dampingFraction: 0.6),
-                                           value: viewModel.activeItem?.id)
-                            }
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 8)
-                    }
-                    .frame(height: 100)
-                }
-                .padding(.bottom, 30)
-                .background(
-                    LinearGradient(
-                        colors: [Color.black.opacity(0),
-                                 Color.black.opacity(0.75)],
-                        startPoint: .top, endPoint: .bottom)
-                )
-            }
-            .ignoresSafeArea(edges: .bottom)
+            bottomPanel
         }
         .ignoresSafeArea()
         .statusBarHidden(true)
     }
+
+    // MARK: - Top bar
+
+    private var topBar: some View {
+        HStack {
+            Button {
+                viewModel.clearAll()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { dismiss() }
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 32))
+                    .foregroundStyle(.white, Color.black.opacity(0.5))
+                    .symbolRenderingMode(.palette)
+            }
+            .accessibilityLabel("Close")
+
+            Spacer()
+
+            Text("Hand Try-On")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(.white)
+                .shadow(radius: 2)
+
+            Spacer()
+
+            // Reset button
+            Button {
+                withAnimation { viewModel.clearAll() }
+            } label: {
+                Image(systemName: "arrow.counterclockwise.circle.fill")
+                    .font(.system(size: 28))
+                    .foregroundStyle(.white, Color.black.opacity(0.5))
+                    .symbolRenderingMode(.palette)
+            }
+            .accessibilityLabel("Reset")
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 16)
+    }
+
+    // MARK: - Hand detected badge
+
+    private var handDetectedBadge: some View {
+        VStack {
+            Spacer().frame(height: 60)
+            HStack(spacing: 6) {
+                Circle().fill(Color.green).frame(width: 8, height: 8)
+                Text("Hand Detected")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(.white)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Color.black.opacity(0.5))
+            .cornerRadius(12)
+            Spacer()
+        }
+        .transition(.opacity)
+    }
+
+    // MARK: - Bottom panel
+
+    private var bottomPanel: some View {
+        VStack(spacing: 0) {
+            Spacer()
+
+            VStack(spacing: 8) {
+
+                // Hint
+                Text(viewModel.hintText)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(.white.opacity(0.9))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 20)
+                    .shadow(radius: 2)
+
+                // Category tabs
+                categoryTabs
+
+                // Content depending on selected tab
+                switch viewModel.selectedCategory {
+                case .nails:
+                    nailsRow
+                case .bracelets:
+                    braceletsRow
+                }
+            }
+            .padding(.bottom, 30)
+            .background(
+                LinearGradient(
+                    colors: [Color.black.opacity(0),
+                             Color.black.opacity(0.80)],
+                    startPoint: .top, endPoint: .bottom)
+            )
+        }
+        .ignoresSafeArea(edges: .bottom)
+    }
+
+    // MARK: - Category tabs
+
+    private var categoryTabs: some View {
+        HStack(spacing: 0) {
+            ForEach(TryOnCategory.allCases, id: \.self) { cat in
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        viewModel.selectedCategory = cat
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: cat.icon)
+                            .font(.system(size: 14))
+                        Text(cat.rawValue)
+                            .font(.system(size: 13, weight: .semibold))
+                    }
+                    .foregroundColor(viewModel.selectedCategory == cat ? .white : .white.opacity(0.5))
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 16)
+                    .background(
+                        viewModel.selectedCategory == cat
+                        ? Color.white.opacity(0.2)
+                        : Color.clear
+                    )
+                    .cornerRadius(16)
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+
+    // MARK: - Nails row
+
+    private var nailsRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                // Clear button
+                NailSwatchCell(color: .clear, name: "None",
+                               isSelected: viewModel.activeNail == nil,
+                               isClear: true)
+                    .onTapGesture {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                            viewModel.clearNails()
+                        }
+                    }
+
+                ForEach(NailColor.catalogue) { nail in
+                    NailSwatchCell(color: nail.swatchColor, name: nail.name,
+                                   isSelected: viewModel.activeNail?.id == nail.id)
+                        .onTapGesture {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                                viewModel.selectNail(nail)
+                            }
+                        }
+                        .scaleEffect(viewModel.activeNail?.id == nail.id ? 1.08 : 1.0)
+                        .animation(.spring(response: 0.3, dampingFraction: 0.6),
+                                   value: viewModel.activeNail?.id)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+        }
+        .frame(height: 90)
+    }
+
+    // MARK: - Bracelets row
+
+    private var braceletsRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                // Clear button
+                BraceletThumbnailCell(
+                    item: nil, isSelected: viewModel.activeBracelet == nil, isClear: true)
+                    .onTapGesture {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                            viewModel.clearBracelet()
+                        }
+                    }
+
+                ForEach(BraceletItem.catalogue) { item in
+                    BraceletThumbnailCell(item: item,
+                                          isSelected: viewModel.activeBracelet?.id == item.id)
+                        .onTapGesture {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                                viewModel.selectBracelet(item)
+                            }
+                        }
+                        .scaleEffect(viewModel.activeBracelet?.id == item.id ? 1.08 : 1.0)
+                        .animation(.spring(response: 0.3, dampingFraction: 0.6),
+                                   value: viewModel.activeBracelet?.id)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+        }
+        .frame(height: 100)
+    }
 }
 
-// MARK: - Thumbnail Cell
+// MARK: - Nail Swatch Cell
+
+struct NailSwatchCell: View {
+    let color: Color
+    let name: String
+    let isSelected: Bool
+    var isClear: Bool = false
+
+    var body: some View {
+        VStack(spacing: 5) {
+            ZStack {
+                Circle()
+                    .fill(isClear ? Color.white.opacity(0.15) : color)
+                    .frame(width: 48, height: 48)
+                if isClear {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(.white.opacity(0.7))
+                }
+            }
+            .overlay(
+                Circle()
+                    .stroke(isSelected ? Color.white : Color.clear, lineWidth: 2.5)
+                    .frame(width: 54, height: 54)
+            )
+            Text(name)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundColor(.white)
+                .lineLimit(1)
+        }
+        .frame(width: 62)
+        .contentShape(Rectangle())
+    }
+}
+
+// MARK: - Bracelet Thumbnail Cell
 
 struct BraceletThumbnailCell: View {
-    let item: BraceletItem
+    let item: BraceletItem?
     let isSelected: Bool
+    var isClear: Bool = false
 
     var body: some View {
         VStack(spacing: 6) {
             ZStack {
                 Circle()
-                    .fill(isSelected ? item.accent.opacity(0.3)
-                                     : Color.white.opacity(0.15))
+                    .fill(isClear
+                          ? (isSelected ? Color.white.opacity(0.25) : Color.white.opacity(0.15))
+                          : (isSelected ? (item?.accent.opacity(0.3) ?? Color.clear) : Color.white.opacity(0.15)))
                     .frame(width: 56, height: 56)
-                Image(systemName: item.icon)
-                    .font(.system(size: 22))
-                    .foregroundColor(isSelected ? item.accent : .white)
+
+                if isClear {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundColor(.white.opacity(0.7))
+                } else if let item {
+                    Image(systemName: item.icon)
+                        .font(.system(size: 22))
+                        .foregroundColor(isSelected ? item.accent : .white)
+                }
             }
-            .overlay(Circle().stroke(isSelected ? item.accent : Color.clear,
-                                     lineWidth: 2.5))
-            Text(item.name)
+            .overlay(
+                Circle().stroke(
+                    isSelected ? (item?.accent ?? .white) : Color.clear,
+                    lineWidth: 2.5)
+            )
+            Text(isClear ? "None" : (item?.name ?? ""))
                 .font(.system(size: 11, weight: .medium))
                 .foregroundColor(.white)
                 .lineLimit(1)
