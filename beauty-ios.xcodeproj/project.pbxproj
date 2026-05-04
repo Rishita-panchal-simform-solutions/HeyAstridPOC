@@ -23,6 +23,7 @@
 		AA000003BEEF000100000003 /* BeautyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000003BEEF000000000003 /* BeautyView.swift */; };
 		AA000004BEEF000100000004 /* SkinToneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000004BEEF000000000004 /* SkinToneView.swift */; };
 		AA000005BEEF000100000005 /* HandTrackingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000005BEEF000000000005 /* HandTrackingView.swift */; };
+		BT000001BRAC000100000001 /* BraceletTryOnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BT000001BRAC000000000001 /* BraceletTryOnView.swift */; };
 		AA000006BEEF000100000006 /* CameraManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000006BEEF000000000006 /* CameraManager.swift */; };
 		AA000007BEEF000100000007 /* SwiftUI in Sources */ = {isa = PBXBuildFile; fileRef = AA000007BEEF000000000007 /* SwiftUI */; };
 		AA00000ABEEF000100000010 /* Base.lproj/LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA00000ABEEF000000000010 /* Base.lproj/LaunchScreen.storyboard */; };
@@ -58,6 +59,7 @@
 		AA000003BEEF000000000003 /* BeautyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeautyView.swift; sourceTree = "<group>"; };
 		AA000004BEEF000000000004 /* SkinToneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinToneView.swift; sourceTree = "<group>"; };
 		AA000005BEEF000000000005 /* HandTrackingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandTrackingView.swift; sourceTree = "<group>"; };
+		BT000001BRAC000000000001 /* BraceletTryOnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BraceletTryOnView.swift; sourceTree = "<group>"; };
 		AA000006BEEF000000000006 /* CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraManager.swift; sourceTree = "<group>"; };
 		AA00000ABEEF000000000010 /* Base.lproj/LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		BAB41D632417B11C00750CFB /* beauty-iosUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "beauty-iosUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -156,6 +158,7 @@
 				AA000003BEEF000000000003 /* BeautyView.swift */,
 				AA000004BEEF000000000004 /* SkinToneView.swift */,
 				AA000005BEEF000000000005 /* HandTrackingView.swift */,
+				BT000001BRAC000000000001 /* BraceletTryOnView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -292,6 +295,7 @@
 				AA000004BEEF000100000004 /* SkinToneView.swift in Sources */,
 				7DF015B32FA895B200F627C2 /* FaceTrackingView.swift in Sources */,
 				AA000005BEEF000100000005 /* HandTrackingView.swift in Sources */,
+				BT000001BRAC000100000001 /* BraceletTryOnView.swift in Sources */,
 				AA000007BEEF000100000007 /* SwiftUI in Sources */,
 				AA000006BEEF000100000006 /* CameraManager.swift in Sources */,
 				7D2FCBD12FA4FE4100AA215C /* HomeViewController.swift in Sources */,

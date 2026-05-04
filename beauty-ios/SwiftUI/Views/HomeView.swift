@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 // MARK: - Feature Model
 struct Feature: Identifiable {
@@ -17,22 +18,36 @@ enum FeatureDestination {
 
 // MARK: - Home View
 struct HomeView: View {
-    
+
+    // ── Hand Tracking full-screen cover state ─────────────────────────────────
+    @State private var showBraceletTryOn = false
+    @State private var showCameraPermissionDeniedAlert = false
+
     private let features: [Feature] = [
         Feature(title: "Beauty", icon: "sparkles", destination: .beauty),
         Feature(title: "Skin Tone Detection", icon: "person.fill.viewfinder", destination: .skinTone),
         Feature(title: "Hand Tracking", icon: "hand.raised.fill", destination: .handTracking),
         Feature(title: "Face Tracking", icon: "face.smiling.fill", destination: .faceTracking)
     ]
-    
+
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
                 ForEach(features) { feature in
-                    NavigationLink {
-                        destinationView(for: feature.destination)
-                    } label: {
-                        FeatureButton(feature: feature)
+                    if feature.destination == .handTracking {
+                        // ── Hand Tracking: permission check → fullScreenCover ──
+                        Button {
+                            requestCameraPermissionThenOpen()
+                        } label: {
+                            FeatureButton(feature: feature)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        NavigationLink {
+                            destinationView(for: feature.destination)
+                        } label: {
+                            FeatureButton(feature: feature)
+                        }
                     }
                 }
             }
@@ -40,8 +55,49 @@ struct HomeView: View {
         }
         .navigationTitle("Features")
         .background(Color(.systemBackground))
+        // ── Full-screen AR try-on ─────────────────────────────────────────────
+        .fullScreenCover(isPresented: $showBraceletTryOn) {
+            BraceletTryOnView()
+        }
+        // ── Camera permission denied alert ────────────────────────────────────
+        .alert("Camera Access Required", isPresented: $showCameraPermissionDeniedAlert) {
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Please allow camera access in Settings so the wrist try-on feature can work.")
+        }
     }
-    
+
+    // MARK: Private
+
+    private func requestCameraPermissionThenOpen() {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            showBraceletTryOn = true
+
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { granted in
+                DispatchQueue.main.async {
+                    if granted {
+                        showBraceletTryOn = true
+                    } else {
+                        showCameraPermissionDeniedAlert = true
+                    }
+                }
+            }
+
+        case .denied, .restricted:
+            showCameraPermissionDeniedAlert = true
+
+        @unknown default:
+            showCameraPermissionDeniedAlert = true
+        }
+    }
+
     @ViewBuilder
     private func destinationView(for destination: FeatureDestination) -> some View {
         switch destination {
@@ -50,7 +106,8 @@ struct HomeView: View {
         case .skinTone:
             SkinToneView()
         case .handTracking:
-            HandTrackingView()
+            // Fallback – not reached because we intercept above
+            BraceletTryOnView()
         case .faceTracking:
             FaceTrackingView()
         }
