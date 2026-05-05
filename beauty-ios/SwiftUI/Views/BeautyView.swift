@@ -279,7 +279,7 @@ class BeautyViewModel: ObservableObject {
     
     func resetPlayer() {
         if let effectView = cameraManager.effectView {
-            cameraManager.setupPlayer(effectView: effectView, effectName: "Makeup", enableFaceTracking: false)
+            cameraManager.setupPlayer(effectView: effectView, effectName: "Makeup")
             // Clear default effects after a short delay to ensure effect is loaded
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
                 self?.clearAllEffects()
@@ -308,22 +308,20 @@ struct BeautyView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             
-            VStack(spacing: 0) {
-                // Camera View
-                CameraView(cameraManager: viewModel.cameraManager, effectName: "Makeup")
-                    .frame(maxWidth: .infinity)
-                    .frame(height: UIScreen.main.bounds.height * 0.55)
-                    .cornerRadius(20)
-                    .padding(.horizontal, 10)
-                    .padding(.top, 10)
-                    .onAppear {
-                        // Clear all default effects after the effect loads
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                            viewModel.clearAllEffects()
-                        }
+            // Camera — full screen
+            CameraView(cameraManager: viewModel.cameraManager, effectName: "Makeup")
+                .ignoresSafeArea()
+                .onAppear {
+                    // Clear all default effects after the effect loads
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        viewModel.clearAllEffects()
                     }
+                }
+            
+            // Controls overlay pinned to the bottom
+            VStack {
+                Spacer()
                 
-                // Controls
                 VStack(spacing: 12) {
                     // Segment Control
                     Picker("Category", selection: $viewModel.selectedCategory) {
@@ -441,12 +439,25 @@ struct BeautyView: View {
                     .padding(.top, 8)
                 }
                 .padding(.vertical, 12)
-                
-                Spacer()
+                .background(
+                    LinearGradient(
+                        colors: [
+                            Color.black.opacity(0),
+                            Color.black.opacity(0.75),
+                            Color.black.opacity(0.92)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .ignoresSafeArea(edges: .bottom)
+                )
             }
         }
+        .ignoresSafeArea(edges: .bottom)
         .navigationTitle("Beauty")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.black.opacity(0.5), for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .onDisappear {
             viewModel.cleanup()
         }

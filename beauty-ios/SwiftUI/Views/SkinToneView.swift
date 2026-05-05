@@ -217,7 +217,7 @@ struct SkinToneView: View {
             
             VStack(spacing: 15) {
                 // Camera View
-                CameraView(cameraManager: viewModel.cameraManager, effectName: "SkinTone")
+                CameraView(cameraManager: viewModel.cameraManager, effectName: "SkinTone", enableFaceDetection: true)
                     .frame(maxWidth: .infinity)
                     .frame(height: UIScreen.main.bounds.height * 0.45)
                     .cornerRadius(20)

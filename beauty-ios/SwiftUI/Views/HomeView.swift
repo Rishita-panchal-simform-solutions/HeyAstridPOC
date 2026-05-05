@@ -13,7 +13,6 @@ enum FeatureDestination {
     case beauty
     case skinTone
     case handTracking
-    case faceTracking
     case handAccessories
 }
 
@@ -29,8 +28,7 @@ struct HomeView: View {
         Feature(title: "Beauty", icon: "sparkles", destination: .beauty),
         Feature(title: "Skin Tone Detection", icon: "person.fill.viewfinder", destination: .skinTone),
         Feature(title: "Hand Tracking", icon: "hand.raised.fill", destination: .handTracking),
-        Feature(title: "Accessories on Wrist", icon: "applewatch", destination: .handAccessories),
-        Feature(title: "Face Tracking", icon: "face.smiling.fill", destination: .faceTracking)
+        Feature(title: "Accessories on Wrist", icon: "applewatch", destination: .handAccessories)
     ]
 
     var body: some View {
@@ -133,8 +131,6 @@ struct HomeView: View {
         case .handAccessories:
             // Fallback – not reached because we intercept above
             HandAccessoriesView()
-        case .faceTracking:
-            FaceTrackingView()
         }
     }
 }
