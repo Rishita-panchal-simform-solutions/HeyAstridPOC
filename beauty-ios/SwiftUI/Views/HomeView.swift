@@ -14,6 +14,7 @@ enum FeatureDestination {
     case skinTone
     case handTracking
     case faceTracking
+    case handAccessories
 }
 
 // MARK: - Home View
@@ -21,12 +22,14 @@ struct HomeView: View {
 
     // ── Hand Tracking full-screen cover state ─────────────────────────────────
     @State private var showBraceletTryOn = false
+    @State private var showHandAccessories = false
     @State private var showCameraPermissionDeniedAlert = false
 
     private let features: [Feature] = [
         Feature(title: "Beauty", icon: "sparkles", destination: .beauty),
         Feature(title: "Skin Tone Detection", icon: "person.fill.viewfinder", destination: .skinTone),
         Feature(title: "Hand Tracking", icon: "hand.raised.fill", destination: .handTracking),
+        Feature(title: "Accessories on Wrist", icon: "applewatch", destination: .handAccessories),
         Feature(title: "Face Tracking", icon: "face.smiling.fill", destination: .faceTracking)
     ]
 
@@ -37,7 +40,15 @@ struct HomeView: View {
                     if feature.destination == .handTracking {
                         // ── Hand Tracking: permission check → fullScreenCover ──
                         Button {
-                            requestCameraPermissionThenOpen()
+                            requestCameraPermissionThenOpen(for: .handTracking)
+                        } label: {
+                            FeatureButton(feature: feature)
+                        }
+                        .buttonStyle(.plain)
+                    } else if feature.destination == .handAccessories {
+                        // ── Hand Accessories: permission check → fullScreenCover ──
+                        Button {
+                            requestCameraPermissionThenOpen(for: .handAccessories)
                         } label: {
                             FeatureButton(feature: feature)
                         }
@@ -59,6 +70,9 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $showBraceletTryOn) {
             BraceletTryOnView()
         }
+        .fullScreenCover(isPresented: $showHandAccessories) {
+            HandAccessoriesView()
+        }
         // ── Camera permission denied alert ────────────────────────────────────
         .alert("Camera Access Required", isPresented: $showCameraPermissionDeniedAlert) {
             Button("Open Settings") {
@@ -68,22 +82,30 @@ struct HomeView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Please allow camera access in Settings so the wrist try-on feature can work.")
+            Text("Please allow camera access in Settings so the hand tracking features can work.")
         }
     }
 
     // MARK: Private
 
-    private func requestCameraPermissionThenOpen() {
+    private func requestCameraPermissionThenOpen(for destination: FeatureDestination) {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
-            showBraceletTryOn = true
+            if destination == .handTracking {
+                showBraceletTryOn = true
+            } else if destination == .handAccessories {
+                showHandAccessories = true
+            }
 
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .video) { granted in
                 DispatchQueue.main.async {
                     if granted {
-                        showBraceletTryOn = true
+                        if destination == .handTracking {
+                            showBraceletTryOn = true
+                        } else if destination == .handAccessories {
+                            showHandAccessories = true
+                        }
                     } else {
                         showCameraPermissionDeniedAlert = true
                     }
@@ -108,6 +130,9 @@ struct HomeView: View {
         case .handTracking:
             // Fallback – not reached because we intercept above
             BraceletTryOnView()
+        case .handAccessories:
+            // Fallback – not reached because we intercept above
+            HandAccessoriesView()
         case .faceTracking:
             FaceTrackingView()
         }

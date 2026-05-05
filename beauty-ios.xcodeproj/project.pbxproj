@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1361B2912BB4662600D89C29 /* BanubaSdk in Frameworks */ = {isa = PBXBuildFile; productRef = 1361B2902BB4662600D89C29 /* BanubaSdk */; };
+		7DF015B72FA9C73C00F627C2 /* BNBWatch in Frameworks */ = {isa = PBXBuildFile; productRef = 7DF015B82FA9C73C00F627C2 /* BNBWatch */; };
 		705CD97C261B04D300AF808D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 705CD97B261B04D300AF808D /* Assets.xcassets */; };
 		70F658B52617522F002618FE /* EffectCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70F658B42617522F002618FE /* EffectCollectionViewCell.swift */; };
 		7D2FCBD12FA4FE4100AA215C /* HomeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D2FCBD02FA4FE4100AA215C /* HomeViewController.swift */; };
@@ -23,12 +24,13 @@
 		AA000003BEEF000100000003 /* BeautyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000003BEEF000000000003 /* BeautyView.swift */; };
 		AA000004BEEF000100000004 /* SkinToneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000004BEEF000000000004 /* SkinToneView.swift */; };
 		AA000005BEEF000100000005 /* HandTrackingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000005BEEF000000000005 /* HandTrackingView.swift */; };
-		BT000001BRAC000100000001 /* BraceletTryOnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BT000001BRAC000000000001 /* BraceletTryOnView.swift */; };
 		AA000006BEEF000100000006 /* CameraManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000006BEEF000000000006 /* CameraManager.swift */; };
 		AA000007BEEF000100000007 /* SwiftUI in Sources */ = {isa = PBXBuildFile; fileRef = AA000007BEEF000000000007 /* SwiftUI */; };
 		AA00000ABEEF000100000010 /* Base.lproj/LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA00000ABEEF000000000010 /* Base.lproj/LaunchScreen.storyboard */; };
 		BAB41D662417B11C00750CFB /* beauty_iosUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAB41D652417B11C00750CFB /* beauty_iosUITests.swift */; };
 		BAB41D6E2417B2F600750CFB /* beauty_iosUITestBase.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAB41D6D2417B2F600750CFB /* beauty_iosUITestBase.swift */; };
+		BT000001BRAC000100000001 /* BraceletTryOnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BT000001BRAC000000000001 /* BraceletTryOnView.swift */; };
+		HA000001HAND000100000001 /* HandAccessoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = HA000001HAND000000000001 /* HandAccessoriesView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,13 +61,14 @@
 		AA000003BEEF000000000003 /* BeautyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeautyView.swift; sourceTree = "<group>"; };
 		AA000004BEEF000000000004 /* SkinToneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinToneView.swift; sourceTree = "<group>"; };
 		AA000005BEEF000000000005 /* HandTrackingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandTrackingView.swift; sourceTree = "<group>"; };
-		BT000001BRAC000000000001 /* BraceletTryOnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BraceletTryOnView.swift; sourceTree = "<group>"; };
 		AA000006BEEF000000000006 /* CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraManager.swift; sourceTree = "<group>"; };
 		AA00000ABEEF000000000010 /* Base.lproj/LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		BAB41D632417B11C00750CFB /* beauty-iosUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "beauty-iosUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BAB41D652417B11C00750CFB /* beauty_iosUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = beauty_iosUITests.swift; sourceTree = "<group>"; };
 		BAB41D672417B11C00750CFB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BAB41D6D2417B2F600750CFB /* beauty_iosUITestBase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = beauty_iosUITestBase.swift; sourceTree = "<group>"; };
+		BT000001BRAC000000000001 /* BraceletTryOnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BraceletTryOnView.swift; sourceTree = "<group>"; };
+		HA000001HAND000000000001 /* HandAccessoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandAccessoriesView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,6 +77,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1361B2912BB4662600D89C29 /* BanubaSdk in Frameworks */,
+				7DF015B72FA9C73C00F627C2 /* BNBWatch in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -159,6 +163,7 @@
 				AA000004BEEF000000000004 /* SkinToneView.swift */,
 				AA000005BEEF000000000005 /* HandTrackingView.swift */,
 				BT000001BRAC000000000001 /* BraceletTryOnView.swift */,
+				HA000001HAND000000000001 /* HandAccessoriesView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -199,6 +204,7 @@
 			name = "beauty-ios";
 			packageProductDependencies = (
 				1361B2902BB4662600D89C29 /* BanubaSdk */,
+				7DF015B82FA9C73C00F627C2 /* BNBWatch */,
 			);
 			productName = BeautyIOS;
 			productReference = 8A61EC9423FFDB3E00469AB3 /* beauty-ios.app */;
@@ -252,6 +258,7 @@
 			mainGroup = 8A61EC8B23FFDB3E00469AB3;
 			packageReferences = (
 				48E0D6EC2B299B4600FF88E6 /* XCRemoteSwiftPackageReference "BanubaSdk" */,
+				7DF015B62FA9C73C00F627C2 /* XCRemoteSwiftPackageReference "BNBWatch" */,
 			);
 			productRefGroup = 8A61EC9523FFDB3E00469AB3 /* Products */;
 			projectDirPath = "";
@@ -296,6 +303,7 @@
 				7DF015B32FA895B200F627C2 /* FaceTrackingView.swift in Sources */,
 				AA000005BEEF000100000005 /* HandTrackingView.swift in Sources */,
 				BT000001BRAC000100000001 /* BraceletTryOnView.swift in Sources */,
+				HA000001HAND000100000001 /* HandAccessoriesView.swift in Sources */,
 				AA000007BEEF000100000007 /* SwiftUI in Sources */,
 				AA000006BEEF000100000006 /* CameraManager.swift in Sources */,
 				7D2FCBD12FA4FE4100AA215C /* HomeViewController.swift in Sources */,
@@ -577,8 +585,16 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/sdk-banuba/BanubaSdk";
 			requirement = {
-				kind = exactVersion;
-				version = 1.17.0;
+				kind = upToNextMinorVersion;
+				minimumVersion = 1.18.0;
+			};
+		};
+		7DF015B62FA9C73C00F627C2 /* XCRemoteSwiftPackageReference "BNBWatch" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sdk-banuba/BNBWatch";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 1.18.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -588,6 +604,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 48E0D6EC2B299B4600FF88E6 /* XCRemoteSwiftPackageReference "BanubaSdk" */;
 			productName = BanubaSdk;
+		};
+		7DF015B82FA9C73C00F627C2 /* BNBWatch */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7DF015B62FA9C73C00F627C2 /* XCRemoteSwiftPackageReference "BNBWatch" */;
+			productName = BNBWatch;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

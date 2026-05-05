@@ -167,8 +167,8 @@ class FrameDataObserver: NSObject, BNBFrameDataListener {
         // Expressions
         trackingData.isSmiling = frameData.getIsSmile()
         trackingData.isMouthOpen = frameData.getIsMouthOpen()
-        trackingData.isBrowsRaised = frameData.getIsBrowsRaised()
-        trackingData.isBrowsShifted = frameData.getIsBrowsShifted()
+        trackingData.isBrowsRaised = frameData.getAreBrowsRaised()
+        trackingData.isBrowsShifted = frameData.getAreBrowsShifted()
         trackingData.isWearingGlasses = frameData.getIsWearGlasses()
         
         // Eyes state
@@ -325,9 +325,10 @@ class CameraManager: ObservableObject {
 struct CameraView: UIViewRepresentable {
     let cameraManager: CameraManager
     let effectName: String?
+    var enableFaceTracking: Bool = false
     
     func makeCoordinator() -> Coordinator {
-        Coordinator(cameraManager: cameraManager, effectName: effectName)
+        Coordinator(cameraManager: cameraManager, effectName: effectName, enableFaceTracking: enableFaceTracking)
     }
     
     func makeUIView(context: Context) -> EffectPlayerView {
@@ -351,11 +352,13 @@ struct CameraView: UIViewRepresentable {
     class Coordinator {
         let cameraManager: CameraManager
         let effectName: String?
+        let enableFaceTracking: Bool
         private var isSetUp = false
         
-        init(cameraManager: CameraManager, effectName: String?) {
+        init(cameraManager: CameraManager, effectName: String?, enableFaceTracking: Bool) {
             self.cameraManager = cameraManager
             self.effectName = effectName
+            self.enableFaceTracking = enableFaceTracking
         }
         
         func setupIfNeeded(effectView: EffectPlayerView) {
@@ -367,7 +370,7 @@ struct CameraView: UIViewRepresentable {
                 self.cameraManager.setupPlayer(
                     effectView: effectView,
                     effectName: self.effectName,
-                    enableFaceTracking: false
+                    enableFaceTracking: self.enableFaceTracking
                 )
             }
         }
