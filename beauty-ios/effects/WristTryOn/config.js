@@ -33,15 +33,20 @@ var _handDetected    = false;
 // ── Load nails prefab ────────────────────────────────────────────────────────
 
 try {
-    var nailsModule = require('/bnb_prefabs/nails/scripts/index.js');
+    // Load the nails prefab from BNBHands framework
+    bnb.scene.addPrefab('/bnb_prefabs/nails');
+    var nailsModule = require('/bnb_prefabs/nails/config.js');
     Nails = nailsModule.Nails;
     nails = new Nails();
     bnb.log('[WristTryOn] Nails prefab loaded OK');
 } catch (e) {
     bnb.log('[WristTryOn] Nails prefab load failed: ' + e);
+    // Fallback: try enabling hand skeleton at least
     try {
         bnb.scene.enableRecognizerFeature(bnb.FeatureID.HAND_SKELET);
-    } catch (e2) {}
+    } catch (e2) {
+        bnb.log('[WristTryOn] Fallback also failed: ' + e2);
+    }
 }
 
 // ── Per-frame hand detection ─────────────────────────────────────────────────

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		1361B2912BB4662600D89C29 /* BanubaSdk in Frameworks */ = {isa = PBXBuildFile; productRef = 1361B2902BB4662600D89C29 /* BanubaSdk */; };
 		7DF015B72FA9C73C00F627C2 /* BNBWatch in Frameworks */ = {isa = PBXBuildFile; productRef = 7DF015B82FA9C73C00F627C2 /* BNBWatch */; };
+		7DF015B92FA9C75000F627C2 /* BNBHands in Frameworks */ = {isa = PBXBuildFile; productRef = 7DF015BA2FA9C75000F627C2 /* BNBHands */; };
 		705CD97C261B04D300AF808D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 705CD97B261B04D300AF808D /* Assets.xcassets */; };
 		70F658B52617522F002618FE /* EffectCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70F658B42617522F002618FE /* EffectCollectionViewCell.swift */; };
 		7D2FCBD12FA4FE4100AA215C /* HomeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D2FCBD02FA4FE4100AA215C /* HomeViewController.swift */; };
@@ -78,6 +79,7 @@
 			files = (
 				1361B2912BB4662600D89C29 /* BanubaSdk in Frameworks */,
 				7DF015B72FA9C73C00F627C2 /* BNBWatch in Frameworks */,
+				7DF015B92FA9C75000F627C2 /* BNBHands in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -205,6 +207,7 @@
 			packageProductDependencies = (
 				1361B2902BB4662600D89C29 /* BanubaSdk */,
 				7DF015B82FA9C73C00F627C2 /* BNBWatch */,
+				7DF015BA2FA9C75000F627C2 /* BNBHands */,
 			);
 			productName = BeautyIOS;
 			productReference = 8A61EC9423FFDB3E00469AB3 /* beauty-ios.app */;
@@ -609,6 +612,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7DF015B62FA9C73C00F627C2 /* XCRemoteSwiftPackageReference "BNBWatch" */;
 			productName = BNBWatch;
+		};
+		7DF015BA2FA9C75000F627C2 /* BNBHands */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 48E0D6EC2B299B4600FF88E6 /* XCRemoteSwiftPackageReference "BanubaSdk" */;
+			productName = BNBHands;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

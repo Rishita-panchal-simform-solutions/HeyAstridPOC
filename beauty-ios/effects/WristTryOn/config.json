@@ -1,4 +1,5 @@
 {
+  "prefabs": ["/bnb_prefabs/nails"],
   "assets": {
     "images": {
       "camera": {
