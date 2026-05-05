@@ -14,16 +14,15 @@
 
 		8A61ED2723FFE03600469AB3 /* BanubaClientToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A61ED2623FFE03600469AB3 /* BanubaClientToken.swift */; };
 		8A61ED2A23FFE05C00469AB3 /* effects in Resources */ = {isa = PBXBuildFile; fileRef = 8A61ED2823FFE05200469AB3 /* effects */; };
-		AA000001BEEF000100000001 /* BeautyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001BEEF000000000001 /* BeautyApp.swift */; };
+		AA000001BEEF000100000001 /* HeyAstridPOCApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001BEEF000000000001 /* HeyAstridPOCApp.swift */; };
 		AA000002BEEF000100000002 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000002BEEF000000000002 /* HomeView.swift */; };
 		AA000003BEEF000100000003 /* BeautyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000003BEEF000000000003 /* BeautyView.swift */; };
 		AA000004BEEF000100000004 /* SkinToneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000004BEEF000000000004 /* SkinToneView.swift */; };
 
 		AA000006BEEF000100000006 /* CameraManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000006BEEF000000000006 /* CameraManager.swift */; };
-		AA000007BEEF000100000007 /* SwiftUI in Sources */ = {isa = PBXBuildFile; fileRef = AA000007BEEF000000000007 /* SwiftUI */; };
 		AA00000ABEEF000100000010 /* Base.lproj/LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA00000ABEEF000000000010 /* Base.lproj/LaunchScreen.storyboard */; };
-		BAB41D662417B11C00750CFB /* beauty_iosUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAB41D652417B11C00750CFB /* beauty_iosUITests.swift */; };
-		BAB41D6E2417B2F600750CFB /* beauty_iosUITestBase.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAB41D6D2417B2F600750CFB /* beauty_iosUITestBase.swift */; };
+		BAB41D662417B11C00750CFB /* HeyAstridPOCUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAB41D652417B11C00750CFB /* HeyAstridPOCUITests.swift */; };
+		BAB41D6E2417B2F600750CFB /* HeyAstridPOCUITestBase.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAB41D6D2417B2F600750CFB /* HeyAstridPOCUITestBase.swift */; };
 		BT000001BRAC000100000001 /* BraceletTryOnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BT000001BRAC000000000001 /* BraceletTryOnView.swift */; };
 		HA000001HAND000100000001 /* HandAccessoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = HA000001HAND000000000001 /* HandAccessoriesView.swift */; };
 /* End PBXBuildFile section */
@@ -34,29 +33,29 @@
 			containerPortal = 8A61EC8C23FFDB3E00469AB3 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 8A61EC9323FFDB3E00469AB3;
-			remoteInfo = "beauty-ios";
+			remoteInfo = "HeyAstridPOC";
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		705CD97B261B04D300AF808D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 
-		8A61EC9423FFDB3E00469AB3 /* beauty-ios.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "beauty-ios.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8A61EC9423FFDB3E00469AB3 /* HeyAstridPOC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "HeyAstridPOC.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 
 		8A61ECA523FFDB3F00469AB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		8A61ED2623FFE03600469AB3 /* BanubaClientToken.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BanubaClientToken.swift; sourceTree = "<group>"; };
 		8A61ED2823FFE05200469AB3 /* effects */ = {isa = PBXFileReference; lastKnownFileType = folder; path = effects; sourceTree = "<group>"; };
-		AA000001BEEF000000000001 /* BeautyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeautyApp.swift; sourceTree = "<group>"; };
+		AA000001BEEF000000000001 /* HeyAstridPOCApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeyAstridPOCApp.swift; sourceTree = "<group>"; };
 		AA000002BEEF000000000002 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		AA000003BEEF000000000003 /* BeautyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeautyView.swift; sourceTree = "<group>"; };
 		AA000004BEEF000000000004 /* SkinToneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkinToneView.swift; sourceTree = "<group>"; };
 
 		AA000006BEEF000000000006 /* CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraManager.swift; sourceTree = "<group>"; };
 		AA00000ABEEF000000000010 /* Base.lproj/LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		BAB41D632417B11C00750CFB /* beauty-iosUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "beauty-iosUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		BAB41D652417B11C00750CFB /* beauty_iosUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = beauty_iosUITests.swift; sourceTree = "<group>"; };
+		BAB41D632417B11C00750CFB /* HeyAstridPOCUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "HeyAstridPOCUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		BAB41D652417B11C00750CFB /* HeyAstridPOCUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeyAstridPOCUITests.swift; sourceTree = "<group>"; };
 		BAB41D672417B11C00750CFB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		BAB41D6D2417B2F600750CFB /* beauty_iosUITestBase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = beauty_iosUITestBase.swift; sourceTree = "<group>"; };
+		BAB41D6D2417B2F600750CFB /* HeyAstridPOCUITestBase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeyAstridPOCUITestBase.swift; sourceTree = "<group>"; };
 		BT000001BRAC000000000001 /* BraceletTryOnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BraceletTryOnView.swift; sourceTree = "<group>"; };
 		HA000001HAND000000000001 /* HandAccessoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandAccessoriesView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -93,8 +92,8 @@
 		8A61EC8B23FFDB3E00469AB3 = {
 			isa = PBXGroup;
 			children = (
-				8A61EC9623FFDB3E00469AB3 /* beauty-ios */,
-				BAB41D642417B11C00750CFB /* beauty-iosUITests */,
+				8A61EC9623FFDB3E00469AB3 /* HeyAstridPOC */,
+				BAB41D642417B11C00750CFB /* HeyAstridPOCUITests */,
 				8A61EC9523FFDB3E00469AB3 /* Products */,
 				1361B28F2BB4662600D89C29 /* Frameworks */,
 			);
@@ -103,13 +102,13 @@
 		8A61EC9523FFDB3E00469AB3 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				8A61EC9423FFDB3E00469AB3 /* beauty-ios.app */,
-				BAB41D632417B11C00750CFB /* beauty-iosUITests.xctest */,
+				8A61EC9423FFDB3E00469AB3 /* HeyAstridPOC.app */,
+				BAB41D632417B11C00750CFB /* HeyAstridPOCUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		8A61EC9623FFDB3E00469AB3 /* beauty-ios */ = {
+		8A61EC9623FFDB3E00469AB3 /* HeyAstridPOC */ = {
 			isa = PBXGroup;
 			children = (
 				AA000007BEEF000000000007 /* SwiftUI */,
@@ -119,13 +118,13 @@
 				8A61ECA523FFDB3F00469AB3 /* Info.plist */,
 				705CD97B261B04D300AF808D /* Assets.xcassets */,
 			);
-			path = "beauty-ios";
+			path = "HeyAstridPOC";
 			sourceTree = "<group>";
 		};
 		AA000007BEEF000000000007 /* SwiftUI */ = {
 			isa = PBXGroup;
 			children = (
-				AA000001BEEF000000000001 /* BeautyApp.swift */,
+				AA000001BEEF000000000001 /* HeyAstridPOCApp.swift */,
 				AA000008BEEF000000000008 /* Views */,
 				AA000009BEEF000000000009 /* Components */,
 			);
@@ -152,22 +151,22 @@
 			path = Components;
 			sourceTree = "<group>";
 		};
-		BAB41D642417B11C00750CFB /* beauty-iosUITests */ = {
+		BAB41D642417B11C00750CFB /* HeyAstridPOCUITests */ = {
 			isa = PBXGroup;
 			children = (
-				BAB41D652417B11C00750CFB /* beauty_iosUITests.swift */,
+				BAB41D652417B11C00750CFB /* HeyAstridPOCUITests.swift */,
 				BAB41D672417B11C00750CFB /* Info.plist */,
-				BAB41D6D2417B2F600750CFB /* beauty_iosUITestBase.swift */,
+				BAB41D6D2417B2F600750CFB /* HeyAstridPOCUITestBase.swift */,
 			);
-			path = "beauty-iosUITests";
+			path = "HeyAstridPOCUITests";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		8A61EC9323FFDB3E00469AB3 /* beauty-ios */ = {
+		8A61EC9323FFDB3E00469AB3 /* HeyAstridPOC */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 8A61ECA823FFDB3F00469AB3 /* Build configuration list for PBXNativeTarget "beauty-ios" */;
+			buildConfigurationList = 8A61ECA823FFDB3F00469AB3 /* Build configuration list for PBXNativeTarget "HeyAstridPOC" */;
 			buildPhases = (
 				8A61EC9023FFDB3E00469AB3 /* Sources */,
 				8A61EC9123FFDB3E00469AB3 /* Frameworks */,
@@ -177,19 +176,19 @@
 			);
 			dependencies = (
 			);
-			name = "beauty-ios";
+			name = "HeyAstridPOC";
 			packageProductDependencies = (
 				1361B2902BB4662600D89C29 /* BanubaSdk */,
 				7DF015B82FA9C73C00F627C2 /* BNBWatch */,
 				7DF015BA2FA9C75000F627C2 /* BNBHands */,
 			);
-			productName = BeautyIOS;
-			productReference = 8A61EC9423FFDB3E00469AB3 /* beauty-ios.app */;
+			productName = HeyAstridPOC;
+			productReference = 8A61EC9423FFDB3E00469AB3 /* HeyAstridPOC.app */;
 			productType = "com.apple.product-type.application";
 		};
-		BAB41D622417B11C00750CFB /* beauty-iosUITests */ = {
+		BAB41D622417B11C00750CFB /* HeyAstridPOCUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = BAB41D6C2417B11C00750CFB /* Build configuration list for PBXNativeTarget "beauty-iosUITests" */;
+			buildConfigurationList = BAB41D6C2417B11C00750CFB /* Build configuration list for PBXNativeTarget "HeyAstridPOCUITests" */;
 			buildPhases = (
 				BAB41D5F2417B11C00750CFB /* Sources */,
 				BAB41D602417B11C00750CFB /* Frameworks */,
@@ -200,9 +199,9 @@
 			dependencies = (
 				BAB41D692417B11C00750CFB /* PBXTargetDependency */,
 			);
-			name = "beauty-iosUITests";
-			productName = "beauty-iosUITests";
-			productReference = BAB41D632417B11C00750CFB /* beauty-iosUITests.xctest */;
+			name = "HeyAstridPOCUITests";
+			productName = "HeyAstridPOCUITests";
+			productReference = BAB41D632417B11C00750CFB /* HeyAstridPOCUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -224,7 +223,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 8A61EC8F23FFDB3E00469AB3 /* Build configuration list for PBXProject "beauty-ios" */;
+			buildConfigurationList = 8A61EC8F23FFDB3E00469AB3 /* Build configuration list for PBXProject "HeyAstridPOC" */;
 			compatibilityVersion = "Xcode 9.3";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -241,8 +240,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				8A61EC9323FFDB3E00469AB3 /* beauty-ios */,
-				BAB41D622417B11C00750CFB /* beauty-iosUITests */,
+				8A61EC9323FFDB3E00469AB3 /* HeyAstridPOC */,
+				BAB41D622417B11C00750CFB /* HeyAstridPOCUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -272,13 +271,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AA000001BEEF000100000001 /* BeautyApp.swift in Sources */,
+				AA000001BEEF000100000001 /* HeyAstridPOCApp.swift in Sources */,
 				AA000002BEEF000100000002 /* HomeView.swift in Sources */,
 				AA000003BEEF000100000003 /* BeautyView.swift in Sources */,
 				AA000004BEEF000100000004 /* SkinToneView.swift in Sources */,
 				BT000001BRAC000100000001 /* BraceletTryOnView.swift in Sources */,
 				HA000001HAND000100000001 /* HandAccessoriesView.swift in Sources */,
-				AA000007BEEF000100000007 /* SwiftUI in Sources */,
 				AA000006BEEF000100000006 /* CameraManager.swift in Sources */,
 				8A61ED2723FFE03600469AB3 /* BanubaClientToken.swift in Sources */,
 			);
@@ -288,8 +286,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BAB41D6E2417B2F600750CFB /* beauty_iosUITestBase.swift in Sources */,
-				BAB41D662417B11C00750CFB /* beauty_iosUITests.swift in Sources */,
+				BAB41D6E2417B2F600750CFB /* HeyAstridPOCUITestBase.swift in Sources */,
+				BAB41D662417B11C00750CFB /* HeyAstridPOCUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -298,7 +296,7 @@
 /* Begin PBXTargetDependency section */
 		BAB41D692417B11C00750CFB /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 8A61EC9323FFDB3E00469AB3 /* beauty-ios */;
+			target = 8A61EC9323FFDB3E00469AB3 /* HeyAstridPOC */;
 			targetProxy = BAB41D682417B11C00750CFB /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -437,13 +435,13 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = K7XJG666ZW;
 				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = "beauty-ios/Info.plist";
+				INFOPLIST_FILE = "HeyAstridPOC/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = banuba.BeautyIOS;
+				PRODUCT_BUNDLE_IDENTIFIER = com.heyastrid.HeyAstridPOC;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -457,13 +455,13 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = K7XJG666ZW;
 				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = "beauty-ios/Info.plist";
+				INFOPLIST_FILE = "HeyAstridPOC/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = banuba.BeautyIOS;
+				PRODUCT_BUNDLE_IDENTIFIER = com.heyastrid.HeyAstridPOC;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -475,17 +473,17 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = NEWUB88C7M;
-				INFOPLIST_FILE = "beauty-iosUITests/Info.plist";
+				INFOPLIST_FILE = "HeyAstridPOCUITests/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.banuba.beauty-iosUITests";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.com.heyastrid.HeyAstridPOCUITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = "beauty-ios";
+				TEST_TARGET_NAME = "HeyAstridPOC";
 			};
 			name = Debug;
 		};
@@ -494,24 +492,24 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = NEWUB88C7M;
-				INFOPLIST_FILE = "beauty-iosUITests/Info.plist";
+				INFOPLIST_FILE = "HeyAstridPOCUITests/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.banuba.beauty-iosUITests";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.com.heyastrid.HeyAstridPOCUITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = "beauty-ios";
+				TEST_TARGET_NAME = "HeyAstridPOC";
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		8A61EC8F23FFDB3E00469AB3 /* Build configuration list for PBXProject "beauty-ios" */ = {
+		8A61EC8F23FFDB3E00469AB3 /* Build configuration list for PBXProject "HeyAstridPOC" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				8A61ECA623FFDB3F00469AB3 /* Debug */,
@@ -520,7 +518,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		8A61ECA823FFDB3F00469AB3 /* Build configuration list for PBXNativeTarget "beauty-ios" */ = {
+		8A61ECA823FFDB3F00469AB3 /* Build configuration list for PBXNativeTarget "HeyAstridPOC" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				8A61ECA923FFDB3F00469AB3 /* Debug */,
@@ -529,7 +527,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		BAB41D6C2417B11C00750CFB /* Build configuration list for PBXNativeTarget "beauty-iosUITests" */ = {
+		BAB41D6C2417B11C00750CFB /* Build configuration list for PBXNativeTarget "HeyAstridPOCUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				BAB41D6A2417B11C00750CFB /* Debug */,

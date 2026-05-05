@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "8A61EC9323FFDB3E00469AB3"
-               BuildableName = "beauty-ios.app"
-               BlueprintName = "beauty-ios"
-               ReferencedContainer = "container:beauty-ios.xcodeproj">
+               BuildableName = "HeyAstridPOC.app"
+               BlueprintName = "HeyAstridPOC"
+               ReferencedContainer = "container:HeyAstridPOC.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "BAB41D622417B11C00750CFB"
-               BuildableName = "beauty-iosUITests.xctest"
-               BlueprintName = "beauty-iosUITests"
-               ReferencedContainer = "container:beauty-ios.xcodeproj">
+               BuildableName = "HeyAstridPOCUITests.xctest"
+               BlueprintName = "HeyAstridPOCUITests"
+               ReferencedContainer = "container:HeyAstridPOC.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8A61EC9323FFDB3E00469AB3"
-            BuildableName = "beauty-ios.app"
-            BlueprintName = "beauty-ios"
-            ReferencedContainer = "container:beauty-ios.xcodeproj">
+            BuildableName = "HeyAstridPOC.app"
+            BlueprintName = "HeyAstridPOC"
+            ReferencedContainer = "container:HeyAstridPOC.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "8A61EC9323FFDB3E00469AB3"
-            BuildableName = "beauty-ios.app"
-            BlueprintName = "beauty-ios"
-            ReferencedContainer = "container:beauty-ios.xcodeproj">
+            BuildableName = "HeyAstridPOC.app"
+            BlueprintName = "HeyAstridPOC"
+            ReferencedContainer = "container:HeyAstridPOC.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

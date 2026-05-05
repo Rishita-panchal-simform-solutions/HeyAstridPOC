@@ -2,7 +2,7 @@ import SwiftUI
 import BNBSdkApi
 
 @main
-struct BeautyApp: App {
+struct HeyAstridPOCApp: App {
     
     init() {
         // Initialize Banuba SDK

@@ -1,6 +1,6 @@
 //
-//  beauty_iosUITests.swift
-//  beauty-iosUITests
+//  HeyAstridPOCUITests.swift
+//  HeyAstridPOCUITests
 //
 //  Created by Andrey Krivoshey on 3/10/20.
 //  Copyright © 2020 banuba. All rights reserved.
@@ -8,7 +8,7 @@
 
 import XCTest
 
-class beauty_iosUITests: beauty_iosUITestBase {
+class HeyAstridPOCUITests: HeyAstridPOCUITestBase {
 
     
     func testBeautyModes() {

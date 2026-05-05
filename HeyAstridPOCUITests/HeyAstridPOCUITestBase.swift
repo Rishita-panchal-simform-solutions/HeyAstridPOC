@@ -1,6 +1,6 @@
 //
-//  beauty_iosUITestBase.swift
-//  beauty-iosUITests
+//  HeyAstridPOCUITestBase.swift
+//  HeyAstridPOCUITests
 //
 //  Created by Andrey Krivoshey on 3/10/20.
 //  Copyright © 2020 banuba. All rights reserved.
@@ -8,7 +8,7 @@
 
 import XCTest
 
-class beauty_iosUITestBase: XCTestCase {
+class HeyAstridPOCUITestBase: XCTestCase {
     var app: XCUIApplication!
         
     let defaultLaunchArgs: [[String]] = {

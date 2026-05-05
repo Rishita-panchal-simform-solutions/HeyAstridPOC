@@ -17,9 +17,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "BAB41D622417B11C00750CFB"
-               BuildableName = "beauty-iosUITests.xctest"
-               BlueprintName = "beauty-iosUITests"
-               ReferencedContainer = "container:beauty-ios.xcodeproj">
+               BuildableName = "HeyAstridPOCUITests.xctest"
+               BlueprintName = "HeyAstridPOCUITests"
+               ReferencedContainer = "container:HeyAstridPOC.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>

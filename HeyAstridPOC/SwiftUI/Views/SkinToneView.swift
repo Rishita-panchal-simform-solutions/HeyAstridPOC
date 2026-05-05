@@ -31,13 +31,11 @@ struct SkinToneResultModel: Identifiable {
 // MARK: - Skin Tone View Model
 class SkinToneViewModel: ObservableObject {
     @Published var skinToneName = "Tap to detect"
-    @Published var skinTypeDescription = "Position your face in the frame"
+    @Published var skinTypeDescription = "Analyze your skin tone"
     @Published var hexCode = "#------"
     @Published var detectedColor: Color = .gray
     @Published var isDetecting = false
     @Published var history: [SkinToneResultModel] = []
-    @Published var faceDetectionMessage: String?
-    @Published var showFaceAlert = false
     
     var cameraManager: CameraManager
     
@@ -58,30 +56,18 @@ class SkinToneViewModel: ObservableObject {
     func detectSkinTone() {
         isDetecting = true
         
-        if cameraManager.isFaceDetected {
-            let gender = cameraManager.genderString
-            faceDetectionMessage = "Face detected! Gender: \(gender). Analyzing skin tone..."
-            showFaceAlert = true
-            
-            cameraManager.capturePhoto { [weak self] image in
-                guard let self = self, let image = image else {
-                    DispatchQueue.main.async {
-                        self?.isDetecting = false
-                        self?.faceDetectionMessage = "Failed to capture photo"
-                        self?.showFaceAlert = true
-                    }
-                    return
-                }
-                
+        cameraManager.capturePhoto { [weak self] image in
+            guard let self = self, let image = image else {
                 DispatchQueue.main.async {
-                    self.analyzeSkinTone(from: image)
-                    self.isDetecting = false
+                    self?.isDetecting = false
                 }
+                return
             }
-        } else {
-            faceDetectionMessage = "No face detected. Please position your face in the frame and try again."
-            showFaceAlert = true
-            isDetecting = false
+            
+            DispatchQueue.main.async {
+                self.analyzeSkinTone(from: image)
+                self.isDetecting = false
+            }
         }
     }
     
@@ -117,8 +103,8 @@ class SkinToneViewModel: ObservableObject {
                 history.removeFirst()
             }
         } else {
-            skinToneName = "No face detected"
-            skinTypeDescription = "Please position your face in the frame"
+            skinToneName = "Unable to detect"
+            skinTypeDescription = "Try adjusting the camera angle or lighting"
         }
     }
     
@@ -198,7 +184,7 @@ class SkinToneViewModel: ObservableObject {
         history.removeAll()
         detectedColor = .gray
         skinToneName = "Tap to detect"
-        skinTypeDescription = "Position your face in the frame"
+        skinTypeDescription = "Analyze your skin tone"
         hexCode = "#------"
     }
     
@@ -210,133 +196,144 @@ class SkinToneViewModel: ObservableObject {
 // MARK: - Skin Tone View
 struct SkinToneView: View {
     @StateObject private var viewModel = SkinToneViewModel()
+    @Environment(\.dismiss) private var dismiss
     
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            // Camera View — Full Screen
+            CameraView(cameraManager: viewModel.cameraManager, effectName: "SkinTone", enableFaceDetection: false)
+                .ignoresSafeArea()
             
-            VStack(spacing: 15) {
-                // Camera View
-                CameraView(cameraManager: viewModel.cameraManager, effectName: "SkinTone", enableFaceDetection: true)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: UIScreen.main.bounds.height * 0.45)
-                    .cornerRadius(20)
-                    .padding(.horizontal, 10)
-                
-                // Result Container
-                VStack(spacing: 12) {
-                    // Color Circle
-                    Circle()
-                        .fill(viewModel.detectedColor)
-                        .frame(width: 80, height: 80)
-                        .overlay(
-                            Circle()
-                                .stroke(Color.white, lineWidth: 3)
-                        )
-                    
-                    // Skin Tone Name
-                    Text(viewModel.skinToneName)
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundColor(.white)
-                    
-                    // Hex Code
-                    Text(viewModel.hexCode)
-                        .font(.system(size: 16, weight: .medium, design: .monospaced))
-                        .foregroundColor(.gray)
-                    
-                    // Description
-                    Text(viewModel.skinTypeDescription)
-                        .font(.system(size: 14))
-                        .foregroundColor(.gray)
-                        .multilineTextAlignment(.center)
-                }
-                .padding(20)
-                .background(Color.black.opacity(0.8))
-                .cornerRadius(16)
-                .padding(.horizontal, 20)
-                
-                // Face Detection Status
-                HStack(spacing: 12) {
-                    // Face indicator
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(viewModel.cameraManager.isFaceDetected ? Color.green : Color.red)
-                            .frame(width: 10, height: 10)
-                        Text(viewModel.cameraManager.isFaceDetected ? "Face Detected" : "No Face")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(viewModel.cameraManager.isFaceDetected ? .green : .red)
-                    }
-                    
-                    // Gender indicator (only when face detected)
-                    if viewModel.cameraManager.isFaceDetected {
-                        HStack(spacing: 4) {
-                            Image(systemName: viewModel.cameraManager.detectedGender == .male ? "person.fill" : viewModel.cameraManager.detectedGender == .female ? "person.fill" : "questionmark.circle")
-                                .font(.system(size: 12))
-                                .foregroundColor(.white)
-                            Text(viewModel.cameraManager.genderString)
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundColor(.white)
-                        }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.white.opacity(0.2))
-                        .cornerRadius(8)
-                    }
-                }
-                .padding(.vertical, 4)
-                
-                // Detect Button
-                Button {
-                    viewModel.detectSkinTone()
-                } label: {
-                    Text(viewModel.isDetecting ? "Detecting..." : "Detect Skin Tone")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(.white)
-                        .frame(width: 200, height: 50)
-                        .background(Color.blue)
-                        .cornerRadius(25)
-                }
-                .disabled(viewModel.isDetecting)
-                
-                // History
-                if !viewModel.history.isEmpty {
-                    HStack(spacing: 8) {
-                        ForEach(viewModel.history) { result in
-                            Circle()
-                                .fill(result.color)
-                                .frame(width: 30, height: 30)
-                                .overlay(
-                                    Circle()
-                                        .stroke(Color.white, lineWidth: 2)
-                                )
-                        }
-                    }
-                }
-                
-                // Action Buttons
-                HStack(spacing: 20) {
-                    ActionButton(icon: "camera.rotate.fill") {
-                        viewModel.rotateCamera()
-                    }
-                    
-                    ActionButton(icon: "arrow.clockwise") {
-                        viewModel.reset()
-                    }
-                }
-                
+            // Controls overlay
+            VStack {
                 Spacer()
+                
+                VStack(spacing: 16) {
+                    // Result Container
+                    VStack(spacing: 12) {
+                        // Color Circle
+                        Circle()
+                            .fill(viewModel.detectedColor)
+                            .frame(width: 80, height: 80)
+                            .overlay(
+                                Circle()
+                                    .stroke(Color.white, lineWidth: 3)
+                            )
+                        
+                        // Skin Tone Name
+                        Text(viewModel.skinToneName)
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundColor(.white)
+                        
+                        // Hex Code
+                        Text(viewModel.hexCode)
+                            .font(.system(size: 16, weight: .medium, design: .monospaced))
+                            .foregroundColor(.white.opacity(0.9))
+                        
+                        // Description
+                        Text(viewModel.skinTypeDescription)
+                            .font(.system(size: 14))
+                            .foregroundColor(.white.opacity(0.8))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 20)
+                    }
+                    .padding(.vertical, 20)
+                    .padding(.horizontal, 16)
+                    .background(Color.black.opacity(0.7))
+                    .cornerRadius(20)
+                    .padding(.horizontal, 20)
+                    
+                    // Detect Button
+                    Button {
+                        viewModel.detectSkinTone()
+                    } label: {
+                        HStack(spacing: 8) {
+                            if viewModel.isDetecting {
+                                ProgressView()
+                                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                                    .scaleEffect(0.8)
+                            }
+                            Text(viewModel.isDetecting ? "Detecting..." : "Detect Skin Tone")
+                                .font(.system(size: 18, weight: .semibold))
+                        }
+                        .foregroundColor(.white)
+                        .frame(width: 240, height: 52)
+                        .background(
+                            LinearGradient(
+                                colors: [Color.blue, Color.blue.opacity(0.8)],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .cornerRadius(26)
+                        .shadow(color: Color.blue.opacity(0.4), radius: 8, y: 4)
+                    }
+                    .disabled(viewModel.isDetecting)
+                    
+                    // History
+                    if !viewModel.history.isEmpty {
+                        VStack(spacing: 8) {
+                            Text("Recent Detections")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundColor(.white.opacity(0.7))
+                            
+                            HStack(spacing: 10) {
+                                ForEach(viewModel.history) { result in
+                                    VStack(spacing: 4) {
+                                        Circle()
+                                            .fill(result.color)
+                                            .frame(width: 32, height: 32)
+                                            .overlay(
+                                                Circle()
+                                                    .stroke(Color.white, lineWidth: 2)
+                                            )
+                                        Text(result.hexCode)
+                                            .font(.system(size: 8, design: .monospaced))
+                                            .foregroundColor(.white.opacity(0.7))
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(Color.black.opacity(0.5))
+                            .cornerRadius(12)
+                        }
+                    }
+                    
+                    // Action Buttons
+                    HStack(spacing: 20) {
+                        ActionButton(icon: "camera.rotate.fill") {
+                            viewModel.rotateCamera()
+                        }
+                        
+                        ActionButton(icon: "arrow.clockwise") {
+                            viewModel.reset()
+                        }
+                    }
+                    .padding(.top, 4)
+                }
+                .padding(.vertical, 20)
+                .background(
+                    LinearGradient(
+                        colors: [
+                            Color.black.opacity(0),
+                            Color.black.opacity(0.75),
+                            Color.black.opacity(0.92)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .ignoresSafeArea(edges: .bottom)
+                )
             }
-            .padding(.top, 10)
         }
+        .ignoresSafeArea(edges: .bottom)
         .navigationTitle("Skin Tone Detection")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.black.opacity(0.5), for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .onDisappear {
             viewModel.cleanup()
-        }
-        .alert("Face Detection", isPresented: $viewModel.showFaceAlert) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(viewModel.faceDetectionMessage ?? "")
         }
     }
 }
