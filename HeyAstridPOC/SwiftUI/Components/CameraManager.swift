@@ -115,6 +115,15 @@ class CameraManager: ObservableObject {
     func switchCamera() {
         cameraDevice?.switchMode()
     }
+
+    /// Snapshot exactly what is rendered on the EffectPlayerView (matches Banuba's output color).
+    func snapshotRenderedFrame() -> UIImage? {
+        guard let effectView = effectView else { return nil }
+        let renderer = UIGraphicsImageRenderer(bounds: effectView.bounds)
+        return renderer.image { ctx in
+            effectView.drawHierarchy(in: effectView.bounds, afterScreenUpdates: false)
+        }
+    }
     
     func capturePhoto(completion: @escaping (UIImage?) -> Void) {
         guard let effectView = effectView else {

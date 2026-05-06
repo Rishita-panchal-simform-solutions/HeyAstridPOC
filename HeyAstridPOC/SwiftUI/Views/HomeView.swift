@@ -14,6 +14,7 @@ enum FeatureDestination {
     case skinTone
     case handTracking
     case handAccessories
+    case arTryOn
 }
 
 // MARK: - Home View
@@ -22,13 +23,15 @@ struct HomeView: View {
     // ── Hand Tracking full-screen cover state ─────────────────────────────────
     @State private var showBraceletTryOn = false
     @State private var showHandAccessories = false
+    @State private var showARTryOn = false
     @State private var showCameraPermissionDeniedAlert = false
 
     private let features: [Feature] = [
         Feature(title: "Beauty", icon: "sparkles", destination: .beauty),
         Feature(title: "Skin Tone Detection", icon: "person.fill.viewfinder", destination: .skinTone),
         Feature(title: "Hand Tracking", icon: "hand.raised.fill", destination: .handTracking),
-        Feature(title: "Accessories on Wrist", icon: "applewatch", destination: .handAccessories)
+        Feature(title: "Accessories on Wrist", icon: "applewatch", destination: .handAccessories),
+        Feature(title: "Face AR Try-On (SOW)", icon: "face.smiling.inverse", destination: .arTryOn)
     ]
 
     var body: some View {
@@ -47,6 +50,14 @@ struct HomeView: View {
                         // ── Hand Accessories: permission check → fullScreenCover ──
                         Button {
                             requestCameraPermissionThenOpen(for: .handAccessories)
+                        } label: {
+                            FeatureButton(feature: feature)
+                        }
+                        .buttonStyle(.plain)
+                    } else if feature.destination == .arTryOn {
+                        // ── SOW: Face AR Try-On → fullScreenCover ────────────────
+                        Button {
+                            requestCameraPermissionThenOpen(for: .arTryOn)
                         } label: {
                             FeatureButton(feature: feature)
                         }
@@ -71,6 +82,9 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $showHandAccessories) {
             HandAccessoriesView()
         }
+        .fullScreenCover(isPresented: $showARTryOn) {
+            ARTryOnView()
+        }
         // ── Camera permission denied alert ────────────────────────────────────
         .alert("Camera Access Required", isPresented: $showCameraPermissionDeniedAlert) {
             Button("Open Settings") {
@@ -93,6 +107,8 @@ struct HomeView: View {
                 showBraceletTryOn = true
             } else if destination == .handAccessories {
                 showHandAccessories = true
+            } else if destination == .arTryOn {
+                showARTryOn = true
             }
 
         case .notDetermined:
@@ -103,6 +119,8 @@ struct HomeView: View {
                             showBraceletTryOn = true
                         } else if destination == .handAccessories {
                             showHandAccessories = true
+                        } else if destination == .arTryOn {
+                            showARTryOn = true
                         }
                     } else {
                         showCameraPermissionDeniedAlert = true
@@ -131,6 +149,9 @@ struct HomeView: View {
         case .handAccessories:
             // Fallback – not reached because we intercept above
             HandAccessoriesView()
+        case .arTryOn:
+            // Fallback – not reached because we intercept above
+            ARTryOnView()
         }
     }
 }
