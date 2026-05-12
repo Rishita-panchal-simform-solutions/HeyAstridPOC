@@ -4,7 +4,7 @@
 //  Live foundation shade swatches drawn as horizontal bands on the forearm.
 //  Uses Vision (hand pose + body pose) to locate wrist → elbow region,
 //  then renders semi-transparent colour bands – one per shade – directly
-//  on top of the camera feed, matching the design in the product brief.
+//  on top of the camera feed, matching the design in the proxdduct brief.
 //
 
 import SwiftUI
@@ -34,8 +34,9 @@ struct FoundationShade: Identifiable, Equatable {
 
 struct ArmPoints {
     /// Normalised (0–1, Vision coordinates) positions
+    /// wrist = base of hand; forearmEnd = point further up the arm away from fingers
     let wrist: CGPoint
-    let elbow: CGPoint
+    let forearmEnd: CGPoint
 }
 
 // MARK: - Camera + Vision Manager
@@ -54,7 +55,6 @@ final class ArmSwatchCameraManager: NSObject, ObservableObject,
 
     // Vision
     private let handRequest  = VNDetectHumanHandPoseRequest()
-    private let bodyRequest  = VNDetectHumanBodyPoseRequest()
 
     override init() {
         super.init()
@@ -123,47 +123,59 @@ final class ArmSwatchCameraManager: NSObject, ObservableObject,
         let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer,
                                              orientation: .up,
                                              options: [:])
+        try? handler.perform([handRequest])
 
-        // Run both requests together
-        try? handler.perform([handRequest, bodyRequest])
-
-        let wristPoint = extractWrist()
-        let elbowPoint = extractElbow()
-        let detected   = wristPoint != nil
+        let detected = handRequest.results?.first != nil
+        let points   = extractArmPoints()
 
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.handDetected = detected
-            if let w = wristPoint, let e = elbowPoint {
-                self.armPoints = ArmPoints(wrist: w, elbow: e)
-            } else if let w = wristPoint {
-                // Fallback: estimate elbow 25% further up the arm from wrist
-                let estimated = CGPoint(x: w.x, y: min(1.0, w.y + 0.28))
-                self.armPoints = ArmPoints(wrist: w, elbow: estimated)
-            } else {
-                self.armPoints = nil
-            }
+            self.armPoints = points
         }
     }
 
-    private func extractWrist() -> CGPoint? {
+    /// Derives the forearm region purely from hand landmarks:
+    /// - wrist   = base of hand (VNHandLandmarkRegionWrist)
+    /// - forearmEnd = wrist extended in the direction AWAY from the knuckles,
+    ///               i.e. opposite of (palmCentre → wrist), scaled to ~40% of normalised space.
+    /// Uses the average of all four base knuckles (index/middle/ring/pinky MCP) so the
+    /// palm-centre estimate is stable even when the arm is held horizontally.
+    private func extractArmPoints() -> ArmPoints? {
         guard let obs = handRequest.results?.first else { return nil }
-        guard let pt  = try? obs.recognizedPoint(.wrist),
-              pt.confidence > 0.3 else { return nil }
-        return pt.location   // Vision coords: (0,0) bottom-left, (1,1) top-right
-    }
 
-    private func extractElbow() -> CGPoint? {
-        guard let obs = bodyRequest.results?.first else { return nil }
-        // Try both left and right elbow; pick the one visible with higher confidence
-        let joints: [VNHumanBodyPoseObservation.JointName] = [.leftElbow, .rightElbow]
-        return joints.compactMap { joint -> (CGPoint, Float)? in
-            guard let pt = try? obs.recognizedPoint(joint),
-                  pt.confidence > 0.2 else { return nil }
-            return (pt.location, pt.confidence)
+        guard let wristPt = try? obs.recognizedPoint(.wrist),
+              wristPt.confidence > 0.3 else { return nil }
+
+        // Average all four base knuckles that have reasonable confidence
+        let mcpJoints: [VNHumanHandPoseObservation.JointName] = [
+            .indexMCP, .middleMCP, .ringMCP, .littleMCP
+        ]
+        let mcpPoints = mcpJoints.compactMap { joint -> CGPoint? in
+            guard let pt = try? obs.recognizedPoint(joint), pt.confidence > 0.15 else { return nil }
+            return pt.location
         }
-        .max(by: { $0.1 < $1.1 })
-        .map { $0.0 }
+        guard !mcpPoints.isEmpty else { return nil }
+
+        let palmCentre = CGPoint(
+            x: mcpPoints.map(\.x).reduce(0, +) / CGFloat(mcpPoints.count),
+            y: mcpPoints.map(\.y).reduce(0, +) / CGFloat(mcpPoints.count)
+        )
+
+        let wrist = wristPt.location   // Vision coords (0,0)=bottom-left
+
+        // Vector from palm centre → wrist  =  "into the forearm" direction
+        let dx = wrist.x - palmCentre.x
+        let dy = wrist.y - palmCentre.y
+        let len = sqrt(dx*dx + dy*dy)
+        guard len > 0.01 else { return nil }
+
+        // Extend ~0.40 normalised units down the forearm from the wrist
+        let scale: CGFloat = 0.40
+        let forearmEnd = CGPoint(x: wrist.x + dx / len * scale,
+                                 y: wrist.y + dy / len * scale)
+
+        return ArmPoints(wrist: wrist, forearmEnd: forearmEnd)
     }
 }
 
@@ -195,6 +207,7 @@ struct FoundationSwatchView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedShade: FoundationShade? = FoundationShade.catalogue[4] // CINNAMON
+    @State private var singleShadeMode: Bool = false
 
     private let shades = FoundationShade.catalogue
 
@@ -211,6 +224,7 @@ struct FoundationSwatchView: View {
                         armPoints: arm,
                         shades: shades,
                         selectedShade: selectedShade,
+                        singleShadeMode: singleShadeMode,
                         size: geo.size
                     )
                 }
@@ -258,10 +272,26 @@ struct FoundationSwatchView: View {
 
             Spacer()
 
-            // Placeholder to balance HStack
-            Image(systemName: "xmark.circle.fill")
-                .font(.title2)
-                .opacity(0)
+            // Single / All toggle
+            Button {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                    singleShadeMode.toggle()
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: singleShadeMode ? "circle.fill" : "circle.grid.3x3.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                    Text(singleShadeMode ? "Single" : "All")
+                        .font(.system(size: 13, weight: .semibold))
+                }
+                .foregroundColor(singleShadeMode ? .black : .white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(
+                    Capsule().fill(singleShadeMode ? Color.white : Color.white.opacity(0.2))
+                )
+            }
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -340,28 +370,56 @@ private struct ArmSwatchOverlay: View {
     let armPoints: ArmPoints
     let shades: [FoundationShade]
     let selectedShade: FoundationShade?
+    let singleShadeMode: Bool
     let size: CGSize
 
     var body: some View {
         Canvas { ctx, canvasSize in
-            let wrist  = visionToScreen(armPoints.wrist,  size: canvasSize)
-            let elbow  = visionToScreen(armPoints.elbow,  size: canvasSize)
+            let wrist      = visionToScreen(armPoints.wrist,      size: canvasSize)
+            let forearmEnd = visionToScreen(armPoints.forearmEnd, size: canvasSize)
 
             // Arm direction vector
-            let armVec   = CGVector(dx: elbow.x - wrist.x, dy: elbow.y - wrist.y)
+            let armVec   = CGVector(dx: forearmEnd.x - wrist.x, dy: forearmEnd.y - wrist.y)
             let armLen   = sqrt(armVec.dx * armVec.dx + armVec.dy * armVec.dy)
             guard armLen > 10 else { return }
 
             // Perpendicular (band width direction)
             let perpUnit = CGVector(dx: -armVec.dy / armLen, dy: armVec.dx / armLen)
-            let bandHalfWidth: CGFloat = 52
+            // Scale band half-width to ~18% of the shorter screen dimension so it
+            // sits inside the forearm on any device size
+            let bandHalfWidth: CGFloat = min(canvasSize.width, canvasSize.height) * 0.10
 
+            // Push bands down the forearm away from wrist (0.0 = at wrist, 1.0 = at forearmEnd)
+            let startOffset: CGFloat = 0.22
+
+            // ── Single shade mode: fixed position in the centre of the forearm ──
+            if singleShadeMode {
+                let shade = selectedShade ?? shades[0]
+                let count = CGFloat(shades.count)
+                // Always use the centre slot so position never changes with selection
+                let centreIdx = CGFloat(shades.count / 2)
+                let t0 = startOffset + centreIdx       / count * (1.0 - startOffset)
+                let t1 = startOffset + (centreIdx + 1) / count * (1.0 - startOffset)
+                let p0 = CGPoint(x: wrist.x + armVec.dx * t0, y: wrist.y + armVec.dy * t0)
+                let p1 = CGPoint(x: wrist.x + armVec.dx * t1, y: wrist.y + armVec.dy * t1)
+                let tl = CGPoint(x: p0.x + perpUnit.dx * bandHalfWidth, y: p0.y + perpUnit.dy * bandHalfWidth)
+                let tr = CGPoint(x: p0.x - perpUnit.dx * bandHalfWidth, y: p0.y - perpUnit.dy * bandHalfWidth)
+                let br = CGPoint(x: p1.x - perpUnit.dx * bandHalfWidth, y: p1.y - perpUnit.dy * bandHalfWidth)
+                let bl = CGPoint(x: p1.x + perpUnit.dx * bandHalfWidth, y: p1.y + perpUnit.dy * bandHalfWidth)
+                var path = Path()
+                path.move(to: tl); path.addLine(to: tr)
+                path.addLine(to: br); path.addLine(to: bl)
+                path.closeSubpath()
+                ctx.fill(path, with: .color(shade.color.opacity(0.75)))
+                return
+            }
+
+            // ── All shades mode ─────────────────────────────────────────────
             let count  = CGFloat(shades.count)
-            let step   = armLen / count
 
             for (i, shade) in shades.enumerated() {
-                let t0 = CGFloat(i)     / count
-                let t1 = CGFloat(i + 1) / count
+                let t0 = startOffset + CGFloat(i)     / count * (1.0 - startOffset)
+                let t1 = startOffset + CGFloat(i + 1) / count * (1.0 - startOffset)
 
                 let p0 = CGPoint(x: wrist.x + armVec.dx * t0,
                                  y: wrist.y + armVec.dy * t0)
@@ -394,32 +452,6 @@ private struct ArmSwatchOverlay: View {
                                with: .color(Color(red: 1, green: 0.3, blue: 0.5)),
                                lineWidth: 3)
                 }
-
-                // Shade name label — left side of band
-                let midT    = (t0 + t1) / 2
-                let midPt   = CGPoint(x: wrist.x + armVec.dx * midT,
-                                      y: wrist.y + armVec.dy * midT)
-                let labelPt = CGPoint(x: midPt.x + perpUnit.dx * (bandHalfWidth + 8),
-                                      y: midPt.y + perpUnit.dy * (bandHalfWidth + 8))
-
-                // Draw dotted line from label to band edge
-                let edgePt = CGPoint(x: midPt.x + perpUnit.dx * bandHalfWidth,
-                                     y: midPt.y + perpUnit.dy * bandHalfWidth)
-                var linePath = Path()
-                linePath.move(to: labelPt)
-                linePath.addLine(to: edgePt)
-                ctx.stroke(linePath,
-                           with: .color(.white.opacity(0.6)),
-                           style: StrokeStyle(lineWidth: 0.7, dash: [3, 3]))
-
-                // Text resolved via UIKit for Canvas
-                let text = Text(shade.name)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.white)
-
-                ctx.draw(text,
-                         at: CGPoint(x: labelPt.x - 40, y: labelPt.y),
-                         anchor: .trailing)
             }
         }
         .allowsHitTesting(false)
