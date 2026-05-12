@@ -18,6 +18,7 @@
 		7DE8FF212FAB3A5C00561971 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DE8FF1C2FAB3A5C00561971 /* CameraPreviewView.swift */; };
 		7DF015B72FA9C73C00F627C2 /* BNBWatch in Frameworks */ = {isa = PBXBuildFile; productRef = 7DF015B82FA9C73C00F627C2 /* BNBWatch */; };
 		7DF015B92FA9C75000F627C2 /* BNBHands in Frameworks */ = {isa = PBXBuildFile; productRef = 7DF015BA2FA9C75000F627C2 /* BNBHands */; };
+		7DFB5E222FB30FFA00E593AC /* FoundationSwatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DFB5E212FB30FFA00E593AC /* FoundationSwatchView.swift */; };
 		8A61ED2723FFE03600469AB3 /* BanubaClientToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A61ED2623FFE03600469AB3 /* BanubaClientToken.swift */; };
 		8A61ED2A23FFE05C00469AB3 /* effects in Resources */ = {isa = PBXBuildFile; fileRef = 8A61ED2823FFE05200469AB3 /* effects */; };
 		AA000001BEEF000100000001 /* HeyAstridPOCApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001BEEF000000000001 /* HeyAstridPOCApp.swift */; };
@@ -52,6 +53,7 @@
 		7DE8FF1C2FAB3A5C00561971 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
 		7DE8FF1D2FAB3A5C00561971 /* FaceLandmarkOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceLandmarkOverlay.swift; sourceTree = "<group>"; };
 		7DE8FF1E2FAB3A5C00561971 /* ShadeCarouselView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShadeCarouselView.swift; sourceTree = "<group>"; };
+		7DFB5E212FB30FFA00E593AC /* FoundationSwatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationSwatchView.swift; sourceTree = "<group>"; };
 		8A61EC9423FFDB3E00469AB3 /* HeyAstridPOC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HeyAstridPOC.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8A61ECA523FFDB3F00469AB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		8A61ED2623FFE03600469AB3 /* BanubaClientToken.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BanubaClientToken.swift; sourceTree = "<group>"; };
@@ -74,6 +76,7 @@
 		7DE8FF162FAB39E400561971 /* Services */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Services; sourceTree = "<group>"; };
 		7DE8FF1A2FAB3A2E00561971 /* ViewModels */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ViewModels; sourceTree = "<group>"; };
 		7DFAC6CA2FACA46100E0F888 /* Resources */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Resources; sourceTree = "<group>"; };
+		7DFB5DF32FB2EEFB00E593AC /* BanubaEffects */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = BanubaEffects; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -104,6 +107,13 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		7DFB5E0D2FB30ED100E593AC /* Recovered References */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = "Recovered References";
+			sourceTree = "<group>";
+		};
 		8A61EC8B23FFDB3E00469AB3 = {
 			isa = PBXGroup;
 			children = (
@@ -111,6 +121,7 @@
 				BAB41D642417B11C00750CFB /* HeyAstridPOCUITests */,
 				8A61EC9523FFDB3E00469AB3 /* Products */,
 				1361B28F2BB4662600D89C29 /* Frameworks */,
+				7DFB5E0D2FB30ED100E593AC /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
@@ -126,6 +137,7 @@
 		8A61EC9623FFDB3E00469AB3 /* HeyAstridPOC */ = {
 			isa = PBXGroup;
 			children = (
+				7DFB5DF32FB2EEFB00E593AC /* BanubaEffects */,
 				7DE8FF1A2FAB3A2E00561971 /* ViewModels */,
 				7DE8FF162FAB39E400561971 /* Services */,
 				7DE8FF102FAB39A300561971 /* ShadeRecommendation.swift */,
@@ -155,6 +167,7 @@
 		AA000008BEEF000000000008 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				7DFB5E212FB30FFA00E593AC /* FoundationSwatchView.swift */,
 				7DE8FF0E2FAB396F00561971 /* ARTryOnView.swift */,
 				AA000002BEEF000000000002 /* HomeView.swift */,
 				AA000003BEEF000000000003 /* BeautyView.swift */,
@@ -205,6 +218,7 @@
 				7DE8FF162FAB39E400561971 /* Services */,
 				7DE8FF1A2FAB3A2E00561971 /* ViewModels */,
 				7DFAC6CA2FACA46100E0F888 /* Resources */,
+				7DFB5DF32FB2EEFB00E593AC /* BanubaEffects */,
 			);
 			name = HeyAstridPOC;
 			packageProductDependencies = (
@@ -301,6 +315,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7DFB5E222FB30FFA00E593AC /* FoundationSwatchView.swift in Sources */,
 				AA000001BEEF000100000001 /* HeyAstridPOCApp.swift in Sources */,
 				7DE8FF132FAB39D200561971 /* that.swift in Sources */,
 				7DE8FF112FAB39A300561971 /* ShadeRecommendation.swift in Sources */,
