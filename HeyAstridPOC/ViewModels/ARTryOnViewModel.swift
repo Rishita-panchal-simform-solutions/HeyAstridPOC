@@ -21,6 +21,29 @@ final class ARTryOnViewModel: ObservableObject {
     @Published private(set) var recommendedLipstickShades: [ShadeRecommendation] = []
     @Published var activeLipstickShade: ShadeRecommendation?
     @Published private(set) var skinToneResult: SkinToneResult?
+    
+    // MARK: - Face Landmark Detection (Cheek Regions)
+    
+    /// Face landmark detector for cheek region detection
+    let landmarkDetector = FaceLandmarkDetector()
+    
+    /// Current captured image size for coordinate transformation
+    @Published var capturedImageSize: CGSize = CGSize(width: 720, height: 1280)
+    
+    /// Whether to show cheek overlays on the camera feed (disabled by default for performance)
+    @Published var showCheekOverlay: Bool = false
+    
+    /// Timer for continuous landmark detection
+    private var landmarkTimer: Timer?
+    
+    /// Cached color space for pixel buffer creation (avoid allocation per frame)
+    private let deviceRGBColorSpace = CGColorSpaceCreateDeviceRGB()
+    
+    /// Cached pixel buffer for reuse (avoid allocation per frame)
+    private var cachedPixelBuffer: CVPixelBuffer?
+    private var cachedBufferSize: (width: Int, height: Int) = (0, 0)
+    /// Guard against overlapping landmark detection calls
+    private var isCapturingLandmarkFrame = false
 
 #if DEBUG
     @Published var debugFrameInfo: DebugFrameInfo? = nil
@@ -58,11 +81,11 @@ final class ARTryOnViewModel: ObservableObject {
             // ── Step 1: Wait for a valid camera frame ─────────────────────────
             sessionState = .analyzing(message: "Looking for face…")
 
-            // Poll up to 5 seconds for Banuba to produce a rendered frame
+            // Poll up to 2 seconds for Banuba to produce a rendered frame
             var frame = snapshotPixelBuffer()
             var attempts = 0
-            while frame == nil && attempts < 10 {
-                try? await Task.sleep(nanoseconds: 500_000_000)  // 0.5s
+            while frame == nil && attempts < 20 {
+                try? await Task.sleep(nanoseconds: 100_000_000)  // 0.1s
                 frame = snapshotPixelBuffer()
                 attempts += 1
             }
@@ -159,6 +182,7 @@ final class ARTryOnViewModel: ObservableObject {
     /// Resets the session and clears Banuba contouring effect.
     func resetSession() {
         clearAllMakeupEffects()
+        stopLandmarkDetection()
         sessionState = .idle
         recommendedShades = []
         activeShade = nil
@@ -166,25 +190,141 @@ final class ARTryOnViewModel: ObservableObject {
         activeLipstickShade = nil
         skinToneResult = nil
     }
+    
+    // MARK: - Cheek Landmark Detection
+    
+    /// Starts continuous landmark detection at ~1 fps for cheek overlay
+    func startLandmarkDetection() {
+        guard landmarkTimer == nil else { return }
+        landmarkTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            guard let self = self, !self.isCapturingLandmarkFrame else { return }
+            self.isCapturingLandmarkFrame = true
+            // Capture snapshot on main thread (required), then detect on background
+            let image = self.cameraManager?.snapshotRenderedFrame()
+            Task { @MainActor in
+                defer { self.isCapturingLandmarkFrame = false }
+                guard let image = image else { return }
+                self.capturedImageSize = image.size
+                self.landmarkDetector.detect(from: image)
+            }
+        }
+        print("[ARTryOnViewModel] 📍 Started cheek landmark detection")
+    }
+    
+    /// Stops continuous landmark detection
+    func stopLandmarkDetection() {
+        landmarkTimer?.invalidate()
+        landmarkTimer = nil
+        print("[ARTryOnViewModel] 🛑 Stopped cheek landmark detection")
+    }
+    
+    /// Returns the current cheek regions detected from facial landmarks
+    /// Use this to get cheek coordinates for further processing (e.g., color sampling, masking)
+    var cheekRegions: [CheekRegion] {
+        landmarkDetector.cheekRegions
+    }
+    
+    /// Checks if cheeks are currently detected
+    var hasCheeksDetected: Bool {
+        !landmarkDetector.cheekRegions.isEmpty && landmarkDetector.hasFace
+    }
+    
+    /// Returns cheek polygon points in pixel coordinates for the given cheek side
+    /// - Parameters:
+    ///   - side: `.left` or `.right`
+    ///   - imageSize: The image size to convert to pixel coordinates (defaults to captured image size)
+    /// - Returns: Array of CGPoints forming the cheek polygon in pixel coordinates, or nil if not detected
+    func cheekPixelPoints(for side: CheekRegion.CheekSide, imageSize: CGSize? = nil) -> [CGPoint]? {
+        let size = imageSize ?? capturedImageSize
+        return landmarkDetector.cheekRegions
+            .first { $0.side == side }?
+            .pixelPoints(for: size)
+    }
+    
+    /// Returns the center point of a cheek in pixel coordinates
+    /// - Parameters:
+    ///   - side: `.left` or `.right`
+    ///   - imageSize: The image size to convert to pixel coordinates (defaults to captured image size)
+    /// - Returns: Center point in pixel coordinates, or nil if not detected
+    func cheekCenter(for side: CheekRegion.CheekSide, imageSize: CGSize? = nil) -> CGPoint? {
+        let size = imageSize ?? capturedImageSize
+        return landmarkDetector.cheekRegions
+            .first { $0.side == side }?
+            .centerPixel(for: size)
+    }
+    
+    /// Returns all cheek regions with their pixel coordinates for a given image size
+    /// Useful for batch processing both cheeks
+    func allCheekPixelData(for imageSize: CGSize? = nil) -> [(side: CheekRegion.CheekSide, points: [CGPoint], center: CGPoint)] {
+        let size = imageSize ?? capturedImageSize
+        return landmarkDetector.cheekRegions.map { region in
+            (
+                side: region.side,
+                points: region.pixelPoints(for: size),
+                center: region.centerPixel(for: size)
+            )
+        }
+    }
+    
+    /// Checks if a point falls inside any cheek region
+    /// - Parameter point: Point in normalized Vision coordinates (0-1, y-flipped)
+    /// - Returns: The cheek side the point is in, or nil if outside all cheeks
+    func cheekContaining(normalizedPoint point: CGPoint) -> CheekRegion.CheekSide? {
+        for region in landmarkDetector.cheekRegions {
+            if pointInsidePolygon(point, polygon: region.normalizedPoints) {
+                return region.side
+            }
+        }
+        return nil
+    }
+    
+    /// Ray-casting point-in-polygon test
+    private func pointInsidePolygon(_ point: CGPoint, polygon: [CGPoint]) -> Bool {
+        var inside = false
+        var j = polygon.count - 1
+        for i in 0 ..< polygon.count {
+            let pi = polygon[i], pj = polygon[j]
+            if ((pi.y > point.y) != (pj.y > point.y)) &&
+               (point.x < (pj.x - pi.x) * (point.y - pi.y) / (pj.y - pi.y) + pi.x) {
+                inside.toggle()
+            }
+            j = i
+        }
+        return inside
+    }
 
     // MARK: - Frame Capture (Banuba snapshot → CVPixelBuffer)
 
-    /// Captures the current Banuba rendered frame as a CVPixelBuffer for skin analysis.
+    /// Captures a small (224×224) frame as CVPixelBuffer for fast skin analysis.
     private func snapshotPixelBuffer() -> CVPixelBuffer? {
-        guard let image = cameraManager?.snapshotRenderedFrame(),
+        guard let image = cameraManager?.snapshotForAnalysis(),
               let cgImage = image.cgImage else { return nil }
 
         let width  = cgImage.width
         let height = cgImage.height
-        let attrs: [CFString: Any] = [
-            kCVPixelBufferCGImageCompatibilityKey:       true,
-            kCVPixelBufferCGBitmapContextCompatibilityKey: true
-        ]
-        var pb: CVPixelBuffer?
-        guard CVPixelBufferCreate(kCFAllocatorDefault, width, height,
-                                  kCVPixelFormatType_32ARGB,
-                                  attrs as CFDictionary, &pb) == kCVReturnSuccess,
-              let pixelBuffer = pb else { return nil }
+        
+        // Reuse cached pixel buffer if dimensions match
+        var pixelBuffer: CVPixelBuffer
+        if let cached = cachedPixelBuffer,
+           cachedBufferSize.width == width,
+           cachedBufferSize.height == height {
+            pixelBuffer = cached
+        } else {
+            // Create new buffer and cache it
+            let attrs: [CFString: Any] = [
+                kCVPixelBufferCGImageCompatibilityKey: true,
+                kCVPixelBufferCGBitmapContextCompatibilityKey: true,
+                kCVPixelBufferIOSurfacePropertiesKey: [:] as CFDictionary
+            ]
+            var pb: CVPixelBuffer?
+            guard CVPixelBufferCreate(kCFAllocatorDefault, width, height,
+                                      kCVPixelFormatType_32ARGB,
+                                      attrs as CFDictionary, &pb) == kCVReturnSuccess,
+                  let newBuffer = pb else { return nil }
+            cachedPixelBuffer = newBuffer
+            cachedBufferSize = (width, height)
+            pixelBuffer = newBuffer
+        }
 
         CVPixelBufferLockBaseAddress(pixelBuffer, [])
         let ctx = CGContext(
@@ -192,7 +332,7 @@ final class ARTryOnViewModel: ObservableObject {
             width: width, height: height,
             bitsPerComponent: 8,
             bytesPerRow: CVPixelBufferGetBytesPerRow(pixelBuffer),
-            space: CGColorSpaceCreateDeviceRGB(),
+            space: deviceRGBColorSpace,
             bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue
         )
         ctx?.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
@@ -201,15 +341,66 @@ final class ARTryOnViewModel: ObservableObject {
     }
 
 #if DEBUG
+    /// Prevents overlapping live-debug refreshes
+    private var isLiveDebugRefreshing = false
+
+    /// Lightweight refresh for the live debug overlay — skipped if already in progress.
+    func refreshForLiveDebug() {
+        guard !isLiveDebugRefreshing else { return }
+        isLiveDebugRefreshing = true
+        captureCurrentFrame()
+        // Reset flag after enough time for analyzeWithDebug to finish
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            self?.isLiveDebugRefreshing = false
+        }
+    }
+
     func captureCurrentFrame() {
-        guard let frame = snapshotPixelBuffer() else {
+        // Use full-resolution snapshot for debug display so the frame looks correct
+        guard let fullImage = cameraManager?.snapshotRenderedFrame(),
+              let cgImage = fullImage.cgImage else {
             print("[ARTryOnViewModel] No frame available to capture")
             return
         }
-        Task {
-            let (result, debug) = await analyzer.analyzeWithDebug(frame: frame)
-            skinToneResult  = result
-            debugFrameInfo  = debug
+
+        // Convert full-res UIImage → CVPixelBuffer for analyzeWithDebug
+        let width  = cgImage.width
+        let height = cgImage.height
+        let attrs: [CFString: Any] = [
+            kCVPixelBufferCGImageCompatibilityKey: true,
+            kCVPixelBufferCGBitmapContextCompatibilityKey: true
+        ]
+        var pb: CVPixelBuffer?
+        guard CVPixelBufferCreate(kCFAllocatorDefault, width, height,
+                                  kCVPixelFormatType_32ARGB,
+                                  attrs as CFDictionary, &pb) == kCVReturnSuccess,
+              let frame = pb else { return }
+        CVPixelBufferLockBaseAddress(frame, [])
+        let ctx = CGContext(
+            data: CVPixelBufferGetBaseAddress(frame),
+            width: width, height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: CVPixelBufferGetBytesPerRow(frame),
+            space: deviceRGBColorSpace,
+            bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue
+        )
+        ctx?.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        CVPixelBufferUnlockBaseAddress(frame, [])
+
+        let leftCheekNormalized = landmarkDetector.cheekRegions
+            .first { $0.side == .left }?.normalizedPoints
+        let rightCheekNormalized = landmarkDetector.cheekRegions
+            .first { $0.side == .right }?.normalizedPoints
+        let cheekPolygonsNormalized = (left: leftCheekNormalized, right: rightCheekNormalized)
+
+        Task { @MainActor in
+            let (result, debug) = await analyzer.analyzeWithDebug(
+                frame: frame,
+                cheekPolygonsNormalized: cheekPolygonsNormalized
+            )
+            self.skinToneResult = result
+            self.debugFrameInfo = debug
+            self.objectWillChange.send()
         }
     }
 #endif

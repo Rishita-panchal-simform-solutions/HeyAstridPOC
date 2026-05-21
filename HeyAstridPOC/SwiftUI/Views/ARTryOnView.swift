@@ -7,6 +7,7 @@
 import SwiftUI
 import BNBSdkApi
 import BNBSdkCore
+import Combine
 
 // MARK: - AR Try-On View (SOW Feature)
 
@@ -21,6 +22,9 @@ struct ARTryOnView: View {
 
 #if DEBUG
     @State private var showFrameDebug = false
+    @State private var showLiveDebugOverlay = false
+    /// Drives the 2-second live-debug auto-refresh
+    private let liveDebugTimer = Timer.publish(every: 2.0, on: .main, in: .common).autoconnect()
 #endif
 
     var body: some View {
@@ -33,14 +37,38 @@ struct ARTryOnView: View {
             )
             .ignoresSafeArea()
 
-            // ── 2. Overlay UI ─────────────────────────────────────────────────
+            // ── 2. Cheek landmark overlay ─────────────────────────────────────
+            if viewModel.showCheekOverlay {
+                CheekOverlay(
+                    cheekRegions: viewModel.landmarkDetector.cheekRegions,
+                    imageSize: viewModel.capturedImageSize,
+                    fillColor: .purple.opacity(0.25),
+                    strokeColor: .purple,
+                    showCenterMarker: true
+                )
+                .ignoresSafeArea()
+            }
+
+            // ── 3. Overlay UI ─────────────────────────────────────────────────
             VStack(spacing: 0) {
                 topBar
                 Spacer()
                 analysisOverlay
             }
+            
+#if DEBUG
+            // ── 3.5 Live Debug Overlay ────────────────────────────────────────
+            if showLiveDebugOverlay {
+                VStack {
+                    Spacer()
+                        .frame(height: 80)
+                    liveDebugPanel
+                    Spacer()
+                }
+            }
+#endif
 
-            // ── 3. Floating mode toggle + shade carousel ──────────────────
+            // ── 4. Floating mode toggle + shade carousel ──────────────────
             VStack(spacing: 0) {
                 Spacer()
                 shadePanel
@@ -48,20 +76,20 @@ struct ARTryOnView: View {
         }
         .preferredColorScheme(.dark)
         .onAppear {
-            // Wire the Banuba camera manager into the ViewModel
             viewModel.cameraManager = cameraManager
-            // CameraView handles setupPlayer internally;
-            // delay slightly so the effect + player are ready, then clear
-            // all default effects the Makeup config.js applies on load
-            // (lipstick, contour, blush, foundation etc.)
             Task {
-                try? await Task.sleep(nanoseconds: 800_000_000)
+                // Reduced from 800ms+200ms=1000ms to 300ms+100ms=400ms total
+                try? await Task.sleep(nanoseconds: 300_000_000)
                 viewModel.clearAllMakeupEffects()
-                try? await Task.sleep(nanoseconds: 200_000_000)
+                try? await Task.sleep(nanoseconds: 100_000_000)
                 viewModel.startSession()
+                if viewModel.showCheekOverlay {
+                    viewModel.startLandmarkDetection()
+                }
             }
         }
         .onDisappear {
+            viewModel.stopLandmarkDetection()
             cameraManager.stop()
         }
         .onChange(of: viewModel.activeShade?.id) { _ in
@@ -86,6 +114,11 @@ struct ARTryOnView: View {
                 FramePreviewView(info: info)
             }
         }
+        .onReceive(liveDebugTimer) { _ in
+            // Auto-refresh live debug overlay every 2s so lighting changes show instantly
+            guard showLiveDebugOverlay else { return }
+            viewModel.refreshForLiveDebug()
+        }
 #endif
 
     }
@@ -109,11 +142,23 @@ struct ARTryOnView: View {
                 .foregroundColor(.white)
 
             Spacer()
+            
+            // Cheek overlay toggle
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    viewModel.showCheekOverlay.toggle()
+                }
+            } label: {
+                Image(systemName: viewModel.showCheekOverlay ? "face.smiling.fill" : "face.smiling")
+                    .font(.title2)
+                    .foregroundStyle(viewModel.showCheekOverlay ? .purple : .white, .white.opacity(0.25))
+            }
 
             Button {
                 viewModel.resetSession()
                 viewModel.cameraManager = cameraManager
                 viewModel.startSession()
+                viewModel.startLandmarkDetection()
             } label: {
                 Image(systemName: "arrow.counterclockwise.circle.fill")
                     .font(.title2)
@@ -130,6 +175,16 @@ struct ARTryOnView: View {
                     .foregroundStyle(.yellow, .yellow.opacity(0.25))
             }
             .padding(.leading, 8)
+            
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    showLiveDebugOverlay.toggle()
+                }
+            } label: {
+                Image(systemName: showLiveDebugOverlay ? "ant.fill" : "ant")
+                    .font(.title2)
+                    .foregroundStyle(showLiveDebugOverlay ? .cyan : .white, .white.opacity(0.25))
+            }
 #endif
         }
         .padding(.horizontal, 16)
@@ -193,6 +248,25 @@ struct ARTryOnView: View {
                     .padding(.horizontal, 14)
                     .padding(.vertical, 7)
                     .background(Color.black.opacity(0.55))
+                    .clipShape(Capsule())
+                    .transition(.opacity)
+                }
+                
+                // Cheek detection status indicator
+                if viewModel.showCheekOverlay {
+                    HStack(spacing: 8) {
+                        Circle()
+                            .fill(viewModel.hasCheeksDetected ? Color.green : Color.orange)
+                            .frame(width: 8, height: 8)
+                        Text(viewModel.hasCheeksDetected 
+                             ? "Cheeks detected (\(viewModel.cheekRegions.count))"
+                             : "Detecting cheeks…")
+                            .font(.system(size: 11, weight: .medium))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Color.purple.opacity(0.6))
                     .clipShape(Capsule())
                     .transition(.opacity)
                 }
@@ -308,6 +382,184 @@ struct ARTryOnView: View {
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }
+    
+#if DEBUG
+    // MARK: - Live Debug Panel
+    
+    @ViewBuilder
+    private var liveDebugPanel: some View {
+        if let info = viewModel.debugFrameInfo {
+            VStack(alignment: .leading, spacing: 8) {
+                // Header
+                HStack {
+                    Image(systemName: "ant.fill")
+                        .foregroundColor(.cyan)
+                    Text("Live Debug")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(.cyan)
+                    Spacer()
+                    Text(info.processingStatus.rawValue)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundColor(debugStatusColor(info.processingStatus))
+                }
+                
+                Divider().background(Color.white.opacity(0.3))
+                
+                // Environment Row
+                HStack(spacing: 12) {
+                    debugMetric(icon: info.lightingCondition.icon, label: "Light", value: shortLightingLabel(info.lightingCondition), color: debugLightingColor(info.lightingCondition))
+                    
+                    debugMetric(icon: "circle.lefthalf.filled", label: "Shadow", value: info.shadowInfo.severityString, color: info.shadowInfo.impactsAccuracy ? .orange : .green)
+                    
+                    debugMetric(icon: "photo.on.rectangle", label: "BG", value: info.backgroundInfo.interferenceLevel, color: info.backgroundInfo.impactsAccuracy ? .orange : .green)
+                }
+                
+                // Face Detection Row
+                HStack(spacing: 12) {
+                    debugMetric(icon: "face.smiling", label: "Face", value: info.faceDetectionInfo.faceDetected ? "OK" : "None", color: info.faceDetectionInfo.faceDetected ? .green : .red)
+                    
+                    debugMetric(icon: "viewfinder", label: "Center", value: info.faceDetectionInfo.faceCentered ? "Yes" : "No", color: info.faceDetectionInfo.faceCentered ? .green : .orange)
+                    
+                    debugMetric(icon: "ruler", label: "Dist", value: shortDistanceLabel(info.faceDetectionInfo.faceDistance), color: info.faceDetectionInfo.faceDistance == "optimal" ? .green : .orange)
+                }
+                
+                // Performance Row
+                HStack(spacing: 12) {
+                    debugMetric(icon: "timer", label: "Latency", value: String(format: "%.0fms", info.performanceTiming.totalLatencyMs), color: info.performanceTiming.isRealTime ? .green : .orange)
+                    
+                    debugMetric(icon: "percent", label: "Conf", value: "\(Int(info.confidence * 100))%", color: info.confidence > 0.7 ? .green : (info.confidence > 0.5 ? .orange : .red))
+                    
+                    debugMetric(icon: "star.fill", label: "Quality", value: "\(Int(info.overallQualityScore * 100))%", color: qualityScoreColor(info.overallQualityScore))
+                }
+                
+                // Skin Tone Result
+                if info.faceDetectionInfo.faceDetected && info.confidence > 0 {
+                    HStack(spacing: 8) {
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(Color(red: Double(info.rgbR)/255, green: Double(info.rgbG)/255, blue: Double(info.rgbB)/255))
+                            .frame(width: 20, height: 20)
+                        
+                        Text("Fitz \(info.fitzpatrickType) · \(info.undertone.capitalized)")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundColor(.white)
+                        
+                        Spacer()
+                        
+                        Text(info.mlLabel)
+                            .font(.system(size: 9, design: .monospaced))
+                            .foregroundColor(.white.opacity(0.6))
+                    }
+                }
+                
+                // Warnings (show first warning only in compact view)
+                if let firstWarning = info.warnings.first {
+                    HStack(spacing: 4) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 9))
+                            .foregroundColor(.orange)
+                        Text(firstWarning.replacingOccurrences(of: "⚠️ ", with: ""))
+                            .font(.system(size: 9))
+                            .foregroundColor(.orange)
+                            .lineLimit(1)
+                    }
+                }
+            }
+            .padding(12)
+            .background(Color.black.opacity(0.75))
+            .cornerRadius(12)
+            .padding(.horizontal, 16)
+        } else {
+            // Show minimal info when no debug frame captured yet
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: "ant.fill")
+                        .foregroundColor(.cyan)
+                    Text("Live Debug")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(.cyan)
+                    Spacer()
+                    Text("Waiting for capture...")
+                        .font(.system(size: 10))
+                        .foregroundColor(.white.opacity(0.6))
+                }
+                
+                Text("Tap 📷 to capture frame for analysis")
+                    .font(.system(size: 10))
+                    .foregroundColor(.white.opacity(0.5))
+            }
+            .padding(12)
+            .background(Color.black.opacity(0.75))
+            .cornerRadius(12)
+            .padding(.horizontal, 16)
+        }
+    }
+    
+    // MARK: - Debug Helper Views
+    
+    private func debugMetric(icon: String, label: String, value: String, color: Color) -> some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 3) {
+                Image(systemName: icon)
+                    .font(.system(size: 9))
+                    .foregroundColor(color)
+                Text(label)
+                    .font(.system(size: 8))
+                    .foregroundColor(.white.opacity(0.6))
+            }
+            Text(value)
+                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                .foregroundColor(color)
+        }
+        .frame(maxWidth: .infinity)
+    }
+    
+    private func debugStatusColor(_ status: ProcessingStatus) -> Color {
+        switch status {
+        case .success: return .green
+        case .partialSuccess: return .orange
+        case .fallbackUsed: return .yellow
+        case .failed: return .red
+        }
+    }
+    
+    private func debugLightingColor(_ condition: LightingCondition) -> Color {
+        switch condition {
+        case .veryLow: return .red
+        case .low: return .orange
+        case .normal: return .green
+        case .bright: return .yellow
+        case .veryBright: return .red
+        }
+    }
+    
+    private func shortLightingLabel(_ condition: LightingCondition) -> String {
+        switch condition {
+        case .veryLow: return "V.Low"
+        case .low: return "Low"
+        case .normal: return "OK"
+        case .bright: return "Bright"
+        case .veryBright: return "V.Bright"
+        }
+    }
+    
+    private func shortDistanceLabel(_ distance: String) -> String {
+        switch distance {
+        case "too_close": return "Close"
+        case "too_far": return "Far"
+        case "optimal": return "OK"
+        default: return "?"
+        }
+    }
+    
+    private func qualityScoreColor(_ score: Float) -> Color {
+        switch score {
+        case 0.8...1.0: return .green
+        case 0.6..<0.8: return .blue
+        case 0.4..<0.6: return .orange
+        default: return .red
+        }
+    }
+#endif
 }
 
 // MARK: - Mode Toggle Button

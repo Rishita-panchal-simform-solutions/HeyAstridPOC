@@ -48,6 +48,7 @@ class SkinToneViewModel: ObservableObject {
     private var detectionTimer: Timer?
     private var landmarkTimer: Timer?
     private var lastDetectionTime: Date?
+    private var isCapturingLandmarkFrame = false
     private var cancellables = Set<AnyCancellable>()
 
     private let categories: [SkinToneCategory] = [
@@ -95,35 +96,35 @@ class SkinToneViewModel: ObservableObject {
         }
     }
 
-    /// Capture frames at ~3 fps solely for landmark detection overlay
+    /// Capture frames at ~1 fps solely for landmark detection overlay
     private func startLandmarkDetection() {
-        landmarkTimer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: true) { [weak self] _ in
-            guard let self = self else { return }
-            // Snapshot the rendered view so landmarks map to the same frame as displayed
-            guard let image = self.cameraManager.snapshotRenderedFrame() else { return }
+        landmarkTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            guard let self = self, !self.isCapturingLandmarkFrame else { return }
+            self.isCapturingLandmarkFrame = true
+            // snapshot must be on main thread; detection goes to background inside FaceLandmarkDetector
+            let image = self.cameraManager.snapshotRenderedFrame()
+            guard let image = image else {
+                self.isCapturingLandmarkFrame = false
+                return
+            }
             self.capturedImageSize = image.size
             self.landmarkDetector.detect(from: image)
+            self.isCapturingLandmarkFrame = false
         }
     }
 
     private func runDetection() {
         isDetecting = true
-        // Use a rendered snapshot of the EffectPlayerView so the sampled colour
-        // matches exactly what Banuba displays on screen (same color pipeline).
-        DispatchQueue.main.async { [weak self] in
+        // Use small 224×224 snapshot for analysis — much faster than full-res
+        guard let image = cameraManager.snapshotForAnalysis() else {
+            isDetecting = false
+            return
+        }
+        capturedImageSize = image.size
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
-            guard let image = self.cameraManager.snapshotRenderedFrame() else {
-                self.isDetecting = false
-                return
-            }
-            DispatchQueue.main.async {
-                self.capturedImageSize = image.size
-            }
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                guard let self = self else { return }
-                self.analyzeSkinTone(from: image)
-                DispatchQueue.main.async { self.isDetecting = false }
-            }
+            self.analyzeSkinTone(from: image)
+            DispatchQueue.main.async { self.isDetecting = false }
         }
     }
     

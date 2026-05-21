@@ -76,7 +76,8 @@ class CameraManager: ObservableObject {
     private var faceDetectionObserver: FaceDetectionObserver?
     
     init(cameraMode: CameraSessionType = .FrontCameraSession) {
-        cameraDevice = CameraDevice(cameraMode: cameraMode, captureSessionPreset: .hd1280x720)
+        // Use 640×480 instead of HD — 3× fewer pixels → faster snapshots & Vision
+        cameraDevice = CameraDevice(cameraMode: cameraMode, captureSessionPreset: .vga640x480)
     }
     
     func setupPlayer(effectView: EffectPlayerView, effectName: String? = nil, enableFaceDetection: Bool = false) {
@@ -128,6 +129,19 @@ class CameraManager: ObservableObject {
         let renderer = UIGraphicsImageRenderer(bounds: effectView.bounds)
         return renderer.image { ctx in
             effectView.drawHierarchy(in: effectView.bounds, afterScreenUpdates: false)
+        }
+    }
+
+    /// Snapshot at a reduced size for fast skin-tone analysis — preserves aspect ratio, max 224pt on longest side.
+    func snapshotForAnalysis() -> UIImage? {
+        guard let effectView = effectView else { return nil }
+        let bounds = effectView.bounds
+        let maxDim: CGFloat = 224
+        let scale = maxDim / max(bounds.width, bounds.height)
+        let size = CGSize(width: (bounds.width * scale).rounded(), height: (bounds.height * scale).rounded())
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { _ in
+            effectView.drawHierarchy(in: CGRect(origin: .zero, size: size), afterScreenUpdates: false)
         }
     }
     
